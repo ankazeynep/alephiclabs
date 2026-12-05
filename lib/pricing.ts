@@ -41,8 +41,12 @@ export const inHouseCosts = [
 ] as const;
 
 export const inHouseTotal = inHouseCosts.reduce((sum, c) => sum + c.amount, 0);
-export const agencyAnnual = pricing.mid.amount * 12;
-export const annualDifference = inHouseTotal - agencyAnnual;
+/** Upper end of the end-to-end scope, used only for the in-house comparison. */
+export const agencyMonthlyMax = 7500;
+export const agencyAnnualMin = pricing.mid.amount * 12;
+export const agencyAnnualMax = agencyMonthlyMax * 12;
+/** Largest saving in the comparison: in-house cost minus the lowest agency fee. */
+export const maxAnnualSavings = inHouseTotal - agencyAnnualMin;
 
 export const usd = (n: number) =>
   new Intl.NumberFormat("en-US", {
