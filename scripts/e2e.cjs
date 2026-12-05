@@ -1,0 +1,201 @@
+/**
+ * Functional checks against a running server (default http://localhost:3000).
+ * Requires Playwright with Chromium available: node scripts/e2e.cjs [baseUrl]
+ */
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+
+const BASE = process.argv[2] || "http://localhost:3000";
+const routes = {
+  "/": "GEO & AEO Services | Alephic Labs",
+  "/about": "About Us | Alephic Labs",
+  "/services": "GEO & AEO Training, Strategy and Execution | Alephic Labs",
+  "/pricing": "GEO & AEO Pricing | Alephic Labs",
+  "/contact": "Book a Call or Request a GEO Audit | Alephic Labs",
+};
+const banned = ["Get Started", "Learn More", "Buy Now", "Get the Course", "Schedule a Consultation", "Get a Quote", "Contact Sales", "Book Your Session", "Discover More", "Sign Up"];
+
+let passed = 0;
+async function check(name, fn) {
+  try {
+    await fn();
+    passed++;
+    console.log(`  ok  ${name}`);
+  } catch (e) {
+    console.log(`  FAIL ${name}\n       ${e.message.split("\n")[0]}`);
+    process.exitCode = 1;
+  }
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  const errors = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+
+  for (const [path, title] of Object.entries(routes)) {
+    await check(`route ${path} loads with title, one h1, nav state`, async () => {
+      const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
+      assert.equal(res.status(), 200);
+      assert.equal(await page.title(), title);
+      assert.equal(await page.locator("h1").count(), 1);
+      const current = await page.locator('header nav[aria-label="Primary"] >> [aria-current="page"]').first().getAttribute("href");
+      assert.equal(current, path);
+      const callHrefs = await page.locator("a", { hasText: /^Book a Free Call$/ }).evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+      assert.ok(callHrefs.length > 0);
+      const okCall = (h) => h === "/contact?intent=call" || (path === "/contact" && h === "#people");
+      assert.ok(callHrefs.every(okCall), `call hrefs ${callHrefs}`);
+      const auditHrefs = await page.locator("a", { hasText: /^Request a Free GEO Audit$/ }).evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+      const okAudit = (h) => h === "/contact?intent=audit" || (path === "/contact" && h === "#people");
+      assert.ok(auditHrefs.every(okAudit), `audit hrefs ${auditHrefs}`);
+      const text = await page.locator("body").innerText();
+      for (const b of banned) assert.ok(!text.includes(b), `banned label "${b}"`);
+      const ext = await page.locator('a[target="_blank"]').evaluateAll((a) => a.map((x) => x.getAttribute("rel")));
+      assert.ok(ext.every((r) => r && r.includes("noopener")), "external links need rel=noopener");
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      assert.ok(overflow <= 0, `horizontal overflow ${overflow}`);
+    });
+  }
+
+  await check("navbar booking CTA stays visible while scrolling", async () => {
+    await page.goto(BASE + "/pricing", { waitUntil: "networkidle" });
+    await page.mouse.wheel(0, 3000);
+    await page.waitForTimeout(300);
+    const box = await page.locator("header a", { hasText: "Book a Free Call" }).last().boundingBox();
+    assert.ok(box && box.y >= 0 && box.y < 68);
+  });
+
+  await check("navbar navigation moves between pages", async () => {
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    await page.locator('header nav[aria-label="Primary"] a', { hasText: "Pricing" }).first().click();
+    await page.waitForURL("**/pricing");
+    assert.equal(await page.locator("h1").innerText(), "Let's talk numbers.");
+  });
+
+  await check("calculator default values", async () => {
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    const txt = await page.locator('form[aria-label="Revenue opportunity assumptions"] + div').innerText();
+    for (const v of ["3,360", "100.8", "20.16", "$40,320", "$483,840", "672", "4.03", "$8,064", "$96,768"]) assert.ok(txt.includes(v), `missing ${v}`);
+  });
+
+  await check("calculator updates, clamps, handles zero and resets", async () => {
+    const demand = page.getByLabel("Monthly search demand", { exact: true });
+    const results = page.locator('form[aria-label="Revenue opportunity assumptions"] + div');
+    await demand.fill("24000");
+    assert.ok((await results.innerText()).includes("6,720"));
+    await demand.fill("0");
+    assert.ok((await results.innerText()).includes("$0"));
+    const ai = page.locator('input[type="number"]').nth(1);
+    await ai.fill("150");
+    await ai.blur();
+    assert.equal(await ai.inputValue(), "100");
+    await demand.fill("-50");
+    await demand.blur();
+    assert.equal(await demand.inputValue(), "0");
+    await page.getByRole("button", { name: "Reset assumptions" }).click();
+    assert.equal(await demand.inputValue(), "12000");
+    assert.ok((await results.innerText()).includes("$483,840"));
+    const slider = page.locator('input[type="range"]').first();
+    await slider.focus();
+    await page.keyboard.press("ArrowRight");
+    assert.equal(await ai.inputValue(), "41");
+  });
+
+  await check("contact page: CTA buttons first, then questions copy and LinkedIn profiles", async () => {
+    await page.goto(BASE + "/contact?intent=audit", { waitUntil: "networkidle" });
+    const main = page.locator("main");
+    const call = main.getByRole("link", { name: "Book a Free Call" });
+    const audit = main.getByRole("link", { name: "Request a Free GEO Audit" });
+    assert.equal(await call.getAttribute("href"), "#people");
+    assert.equal(await audit.getAttribute("href"), "#people");
+    assert.equal(await main.getByRole("radio").count(), 0, "no radio selector");
+    const order = await main.evaluate((m) => {
+      const t = m.innerText;
+      return [t.indexOf("Request a Free GEO Audit"), t.indexOf("Still got questions?"), t.indexOf("Umay Zeynep Polat")];
+    });
+    assert.ok(order[0] < order[1] && order[1] < order[2], `order ${order}`);
+    assert.ok((await main.innerText()).includes("Online booking is currently being set up."));
+    assert.equal(await page.locator("iframe").count(), 0);
+    assert.equal(await page.locator("form").count(), 0, "no fake forms on contact page");
+    await call.click();
+    await page.waitForTimeout(900);
+    const inView = await page.locator("#people h1").evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= innerHeight;
+    });
+    assert.ok(inView && (await page.evaluate(() => scrollY)) > 0, "jumped to the LinkedIn section");
+  });
+
+  await check("services page shows no prices", async () => {
+    await page.goto(BASE + "/services", { waitUntil: "networkidle" });
+    const text = await page.locator("main").innerText();
+    assert.ok(!/\$\d/.test(text), "found a price on /services");
+  });
+
+  await check("homepage section order", async () => {
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    const ids = await page.locator("main section h2").allInnerTexts();
+    const idx = (t) => ids.findIndex((x) => x.startsWith(t));
+    const seq = ["How much money", "In case you thought", "AI doesn", "How can we help?", "Not sure where"].map(idx);
+    assert.ok(seq.every((v, i) => v >= 0 && (i === 0 || v > seq[i - 1])), `order ${seq} in ${ids}`);
+  });
+
+  await check("FAQ bubble answer starts with the new sentence", async () => {
+    await page.goto(BASE + "/pricing", { waitUntil: "networkidle" });
+    const q = page.getByRole("button", { name: "But people keep saying AI is a bubble. What if they're right?" });
+    await q.click();
+    const panel = page.locator(`#${await q.getAttribute("aria-controls")}`.replace(/:/g, "\\:"));
+    assert.ok((await panel.innerText()).trim().startsWith("And what if they aren't? The internet was a bubble, too."));
+  });
+
+  await check("FAQ accordion opens one item at a time", async () => {
+    await page.goto(BASE + "/pricing", { waitUntil: "networkidle" });
+    const q1 = page.getByRole("button", { name: "Isn't this just SEO with a different name?" });
+    const q2 = page.getByRole("button", { name: "I already have an SEO agency." });
+    assert.equal(await q1.getAttribute("aria-expanded"), "false");
+    await q1.click();
+    assert.equal(await q1.getAttribute("aria-expanded"), "true");
+    await q2.click();
+    assert.equal(await q1.getAttribute("aria-expanded"), "false");
+    assert.equal(await q2.getAttribute("aria-expanded"), "true");
+  });
+
+  await check("cost breakdown disclosure", async () => {
+    await page.locator("summary", { hasText: "How we calculated it" }).click();
+    assert.ok(await page.getByRole("cell", { name: "$113,159" }).isVisible());
+  });
+
+  await check("consulting diagram keyboard navigation", async () => {
+    await page.goto(BASE + "/services", { waitUntil: "networkidle" });
+    const first = page.getByRole("tab", { name: "AI Visibility" });
+    assert.equal(await first.getAttribute("aria-selected"), "true");
+    await first.focus();
+    await page.keyboard.press("ArrowDown");
+    const second = page.getByRole("tab", { name: "Technical Optimization" });
+    assert.equal(await second.getAttribute("aria-selected"), "true");
+    assert.ok(await page.getByText("Website architecture, structured data, crawlability").first().isVisible());
+    await page.getByRole("tab", { name: "Measurement" }).click();
+    assert.ok(await page.getByText("Meaningful KPIs, visibility tracking").first().isVisible());
+  });
+
+  await check("market evidence source links", async () => {
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    const hrefs = await page.locator('a:has-text("Source:")').evaluateAll((a) => a.map((x) => x.href));
+    assert.equal(hrefs.length, 4);
+  });
+
+  await check("mobile menu opens and lists five links", async () => {
+    const m = await browser.newPage({ viewport: { width: 375, height: 800 } });
+    await m.goto(BASE + "/about", { waitUntil: "networkidle" });
+    await m.getByRole("button", { name: "Open menu" }).click();
+    assert.equal(await m.locator("#mobile-menu a").count(), 5);
+    await m.locator("#mobile-menu a", { hasText: "Services" }).click();
+    await m.waitForURL("**/services");
+    assert.ok(await m.locator("#mobile-menu").isHidden());
+    await m.close();
+  });
+
+  await check("no uncaught page errors", async () => assert.deepEqual(errors, []));
+  console.log(`\n${passed} checks passed`);
+  await browser.close();
+})();

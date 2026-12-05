@@ -1,103 +1,91 @@
-import Image from "next/image";
+import Container from "@/components/layout/Container";
+import CtaPair from "@/components/conversion/CtaPair";
+import HeroRecommendationDiagram from "@/components/diagrams/HeroRecommendationDiagram";
+import SearchComparisonDiagram from "@/components/diagrams/SearchComparisonDiagram";
+import MarketEvidence from "@/components/sections/MarketEvidence";
+import EngagementModels from "@/components/sections/EngagementModels";
+import ClosingConversion from "@/components/sections/ClosingConversion";
+import RevenueCalculator from "@/components/calculator/RevenueCalculator";
+import { buildMetadata } from "@/lib/site";
 
-export default function Home() {
+export const metadata = buildMetadata("home");
+
+export default function HomePage() {
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <>
+      {/* Hero */}
+      <section aria-labelledby="hero-title" style={{ background: "var(--gradient-hero)" }}>
+        <Container className="grid-site items-center pb-12 pt-12 md:pb-16 md:pt-[72px] lg:min-h-[510px]">
+          <div className="col-span-4 md:col-span-6 lg:col-span-6 xl:col-span-5">
+            <p className="eyebrow hero-in mb-5" style={{ ["--i" as string]: 0 }}>
+              GENERATIVE &amp; ANSWER ENGINE OPTIMIZATION
+            </p>
+            <h1 id="hero-title" className="t-h1-home hero-in mb-5" style={{ ["--i" as string]: 1 }}>
+              Be the answer.
+              <br /> Not the alternative.
+            </h1>
+            <p className="t-hero hero-in mb-7 max-w-[400px] text-fg-2" style={{ ["--i" as string]: 2 }}>
+              Your customers are asking AI who to buy from. Is it mentioning you, or are your competitors enjoying the
+              free advertising?
+            </p>
+            <div className="hero-in" style={{ ["--i" as string]: 3 }}>
+              <CtaPair />
+            </div>
+          </div>
+          <div className="col-span-4 mt-8 md:col-span-6 lg:col-span-6 lg:col-start-7 lg:mt-0">
+            <HeroRecommendationDiagram />
+          </div>
+        </Container>
+      </section>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      {/* Calculator */}
+      <section aria-labelledby="calc-title" className="section bg-bg">
+        <Container>
+          <div className="max-w-[640px]" data-reveal>
+            <h2 id="calc-title" className="t-h2">
+              How much money are we talking about?
+            </h2>
+            <p className="t-body mt-4 text-fg-2">
+              Rather than throwing impressive numbers at you, let&apos;s work with yours.
+            </p>
+          </div>
+          <div className="mt-10" data-reveal>
+            <RevenueCalculator />
+          </div>
+        </Container>
+      </section>
+
+      <MarketEvidence />
+
+      {/* GEO and AEO explanation */}
+      <section aria-labelledby="explain-title" className="section bg-bg-2">
+        <Container className="grid-site gap-y-10">
+          <div className="col-span-4 md:col-span-6 lg:col-span-5 lg:pr-6" data-reveal>
+            <h2 id="explain-title" className="t-h2">
+              AI doesn&apos;t pick names out of a hat.
+            </h2>
+            <div className="t-body mt-5 space-y-4 text-fg-2">
+              <p>
+                When AI recommends a business, there&apos;s a reason certain names come up. And no, it isn&apos;t
+                necessarily because those businesses are better than yours.
+              </p>
+              <p>GEO and AEO help make your business easier for AI systems to discover, understand and reference.</p>
+            </div>
+            <p className="t-body mt-5 text-fg">
+              We&apos;re not teaching AI to like you. We&apos;re giving it good reasons to talk about you.
+            </p>
+          </div>
+          <div className="col-span-4 md:col-span-6 lg:col-span-7">
+            <SearchComparisonDiagram />
+          </div>
+        </Container>
+      </section>
+
+      <div className="container-x">
+        <div className="separator" role="presentation" />
+      </div>
+      <EngagementModels />
+      <ClosingConversion />
+    </>
   );
 }

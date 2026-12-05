@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  /* config options here */
-};
+// STATIC_EXPORT=1 produces a fully static site in out/ (used for previews).
+const nextConfig: NextConfig = process.env.STATIC_EXPORT
+  ? { output: "export", trailingSlash: true, images: { unoptimized: true } }
+  : {};
 
 export default nextConfig;
