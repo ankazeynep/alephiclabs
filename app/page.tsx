@@ -25,8 +25,8 @@ export default function HomePage() {
               <br /> Not the alternative.
             </h1>
             <p className="t-hero hero-in mb-7 max-w-[400px] text-fg-2" style={{ ["--i" as string]: 2 }}>
-              Your customers are asking AI who to buy from. Is it mentioning you, or are your competitors enjoying the
-              free advertising?
+              Your customers are asking AI who to buy from. Is it recommending your business, or your
+              competitors?
             </p>
             <div className="hero-in" style={{ ["--i" as string]: 3 }}>
               <CtaPair />
@@ -43,10 +43,10 @@ export default function HomePage() {
         <Container>
           <div className="max-w-[640px]" data-reveal>
             <h2 id="calc-title" className="t-h2">
-              How much money are we talking about?
+              What is AI visibility worth to your business?
             </h2>
             <p className="t-body mt-4 text-fg-2">
-              Rather than throwing impressive numbers at you, let&apos;s work with yours.
+              Rather than relying on industry averages, estimate the opportunity using your own figures.
             </p>
           </div>
           <div className="mt-10" data-reveal>
@@ -62,17 +62,17 @@ export default function HomePage() {
         <Container className="grid-site gap-y-10">
           <div className="col-span-4 md:col-span-6 lg:col-span-5 lg:pr-6" data-reveal>
             <h2 id="explain-title" className="t-h2">
-              AI doesn&apos;t pick names out of a hat.
+              AI recommendations are not random.
             </h2>
             <div className="t-body mt-5 space-y-4 text-fg-2">
               <p>
-                When AI recommends a business, there&apos;s a reason certain names come up. And no, it isn&apos;t
+                When AI recommends a business, there&apos;s a reason certain names come up. It isn&apos;t
                 necessarily because those businesses are better than yours.
               </p>
               <p>GEO and AEO help make your business easier for AI systems to discover, understand and reference.</p>
             </div>
             <p className="t-body mt-5 text-fg">
-              We&apos;re not teaching AI to like you. We&apos;re giving it good reasons to talk about you.
+              Our work gives AI systems clear, credible reasons to reference your business.
             </p>
           </div>
           <div className="col-span-4 md:col-span-6 lg:col-span-7">

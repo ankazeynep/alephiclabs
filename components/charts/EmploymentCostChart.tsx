@@ -59,7 +59,7 @@ export default function EmploymentCostChart() {
         </div>
       </div>
       <div className="mt-8 border-t border-line pt-6">
-        <p className="t-h3 text-fg">Keep up to {usd(maxAnnualSavings)} per year in your pocket.</p>
+        <p className="t-h3 text-fg">Save up to {usd(maxAnnualSavings)} per year.</p>
         <p className="t-caption mt-1.5 text-fg-muted">
           Illustrative comparison against a {usd(pricing.mid.amount)}-{usd(agencyMonthlyMax)}/month agency engagement.
         </p>

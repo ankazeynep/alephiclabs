@@ -14,7 +14,7 @@ const principles = [
   },
   {
     title: "Accountability over promises.",
-    body: "We can control the quality of our work. We can't control what ChatGPT decides to say tomorrow.",
+    body: "We can control the quality of our work. We can't control how AI platforms will respond in the future.",
   },
 ];
 
@@ -25,19 +25,19 @@ export default function AboutPage() {
         <Container className="grid-site">
           <div className="col-span-4 md:col-span-6 lg:col-span-8">
             <h1 id="about-title" className="t-h1 hero-in">
-              Who are we? Glad you asked.
+              Who we are.
             </h1>
             <div className="t-body hero-in mt-6 max-w-[640px] space-y-4 text-fg-2" style={{ ["--i" as string]: 1 }}>
               <p>
-                We&apos;re a boutique marketing agency and app studio with a soft spot for technology, mathematics and
-                asking uncomfortable questions.
+                We&apos;re a boutique marketing agency and app studio with a focus on technology, mathematics and
+                rigorous analysis.
               </p>
               <p>
-                We&apos;re not particularly fond of guesswork. We like numbers, evidence, experiments and, above all,
+                We avoid guesswork. We rely on numbers, evidence, experiments and, above all,
                 results.
               </p>
               <p>
-                And in an industry where everyone suddenly seems to be an AI expert, we think that distinction
+                In a field where claims of AI expertise are increasingly common, we believe that distinction
                 matters.
               </p>
             </div>
@@ -51,7 +51,7 @@ export default function AboutPage() {
         <Container>
           <div className="max-w-[640px]" data-reveal>
             <h2 id="method-title" className="t-h2">
-              There&apos;s a method to this.
+              Our methodology.
             </h2>
             <p className="t-body mt-4 text-fg-2">
               We&apos;d rather test a hypothesis than build an entire strategy around an assumption.

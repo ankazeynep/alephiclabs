@@ -14,7 +14,7 @@ export default function MarketEvidence() {
       <div className="section">
         <Container>
           <h2 id="evidence-title" className="t-h2 max-w-[640px]" data-reveal>
-            In case you thought we were exaggerating.
+            What the data shows.
           </h2>
           <ul className="stats-grid mt-12">
             {marketStats.map((s, i) => (

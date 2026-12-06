@@ -20,11 +20,11 @@ export default function ContactPage() {
         <Container className="grid-site gap-y-8">
           <div className="col-span-4 md:col-span-6 lg:col-span-5" data-reveal>
             <h1 id="contact-title" className="t-h1">
-              Still got questions?
+              Have questions?
             </h1>
             <div className="t-body mt-5 space-y-1 text-fg-2">
-              <p>Ask us directly.</p>
-              <p>Yes, actual people. No chatbot in between.</p>
+              <p>Contact our team directly.</p>
+              <p>You&apos;ll speak with a member of our team, not a chatbot.</p>
             </div>
           </div>
           <ul className="col-span-4 border-t border-line md:col-span-6 lg:col-span-6 lg:col-start-7 lg:self-end">

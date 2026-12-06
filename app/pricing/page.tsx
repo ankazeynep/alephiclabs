@@ -26,7 +26,7 @@ export default function PricingPage() {
       <section aria-labelledby="pricing-title" className="section-intro">
         <Container>
           <h1 id="pricing-title" className="t-h1 hero-in">
-            Let&apos;s talk numbers.
+            Pricing.
           </h1>
           <p className="t-body hero-in mt-5 max-w-[640px] text-fg-2" style={{ ["--i" as string]: 1 }}>
             What you&apos;ll spend depends on how involved you want us to be. Here&apos;s what that looks like without
@@ -84,7 +84,7 @@ export default function PricingPage() {
                 ))}
               </ul>
               <p className="t-support mt-5 text-fg-2">
-                Already have a strategy and just want a second pair of eyes on it? We can do that, too.
+                Already have a strategy? We can also review it for you.
               </p>
               <div className="mt-6">
                 <BookCallButton className="max-xs:w-full" />
@@ -117,8 +117,8 @@ export default function PricingPage() {
             <FeatureStrip />
           </div>
           <p className="t-body mt-6 max-w-[680px] text-fg-2" data-reveal>
-            The exact scope depends on what your business actually needs. We&apos;re not particularly interested in
-            charging you for work that doesn&apos;t need doing.
+            The exact scope depends on what your business actually needs. We only charge for work
+            your business needs.
           </p>
           <CtaPair className="mt-8" />
         </Container>

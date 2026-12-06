@@ -17,7 +17,7 @@ const models = [
     variant: "guide" as const,
     title: "Get guidance.",
     href: "/services#strategy",
-    body: "You have the hands. You just need to know where to put them.",
+    body: "You have the team. We help you direct its efforts.",
     label: "Hourly strategy consulting.",
     audit: false,
   },
@@ -25,7 +25,7 @@ const models = [
     variant: "execute" as const,
     title: "Leave it to us.",
     href: "/services#execution",
-    body: "You've got a business to run. You don't need another thing to become an expert in.",
+    body: "You have a business to run. We take care of the specialist work.",
     label: "End-to-end execution.",
     audit: true,
   },
@@ -37,11 +37,11 @@ export default function EngagementModels() {
       <Container>
         <div className="max-w-[640px]" data-reveal>
           <h2 id="models-title" className="t-h2">
-            How can we help? Oh, boy, how can we not?!
+            How we can help.
           </h2>
           <p className="t-body mt-4 text-fg-2">
-            <span className="text-fg">The more important question is: How involved do you want to be?</span> We can
-            teach you how to do it, help you figure out what to do, or take the whole thing off your hands.
+            <span className="text-fg">The right option depends on how involved you want to be.</span> We can teach
+            your team, guide your strategy, or manage the entire process for you.
           </p>
         </div>
         <ul className="mt-12 grid gap-12 md:gap-10 lg:grid-cols-3 lg:gap-6">

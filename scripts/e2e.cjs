@@ -69,7 +69,7 @@ async function check(name, fn) {
     await page.goto(BASE + "/", { waitUntil: "networkidle" });
     await page.locator('header nav[aria-label="Primary"] a', { hasText: "Pricing" }).first().click();
     await page.waitForURL("**/pricing");
-    assert.equal(await page.locator("h1").innerText(), "Let's talk numbers.");
+    assert.equal(await page.locator("h1").innerText(), "Pricing.");
   });
 
   await check("calculator default values", async () => {
@@ -111,7 +111,7 @@ async function check(name, fn) {
     assert.equal(await main.getByRole("radio").count(), 0, "no radio selector");
     const order = await main.evaluate((m) => {
       const t = m.innerText;
-      return [t.indexOf("Request a Free GEO Audit"), t.indexOf("Still got questions?"), t.indexOf("Umay Zeynep Polat")];
+      return [t.indexOf("Request a Free GEO Audit"), t.indexOf("Have questions?"), t.indexOf("Umay Zeynep Polat")];
     });
     assert.ok(order[0] < order[1] && order[1] < order[2], `order ${order}`);
     assert.ok((await main.innerText()).includes("Online booking is currently being set up."));
@@ -136,7 +136,7 @@ async function check(name, fn) {
     await page.goto(BASE + "/", { waitUntil: "networkidle" });
     const ids = await page.locator("main section h2").allInnerTexts();
     const idx = (t) => ids.findIndex((x) => x.startsWith(t));
-    const seq = ["How much money", "In case you thought", "AI doesn", "How can we help?", "Not sure where"].map(idx);
+    const seq = ["What is AI visibility worth", "What the data shows", "AI recommendations are not random", "How we can help", "Not sure where"].map(idx);
     assert.ok(seq.every((v, i) => v >= 0 && (i === 0 || v > seq[i - 1])), `order ${seq} in ${ids}`);
   });
 

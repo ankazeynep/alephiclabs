@@ -9,7 +9,7 @@ export default function FAQ() {
     <section aria-labelledby="faq-title" className="section bg-bg">
       <Container className="grid-site gap-y-8">
         <h2 id="faq-title" className="t-h2 col-span-4 md:col-span-6 lg:col-span-4 lg:pr-6" data-reveal>
-          If we were you, we&apos;d have questions, too.
+          Frequently asked questions.
         </h2>
         <div className="col-span-4 md:col-span-6 lg:col-span-8" data-reveal>
           <Accordion

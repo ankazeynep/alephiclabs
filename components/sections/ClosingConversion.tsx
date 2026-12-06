@@ -13,7 +13,7 @@ export default function ClosingConversion() {
             <h2 id="closing-title" className="t-h2">
               Not sure where you stand?
             </h2>
-            <p className="t-body mt-3 text-[#3A3A3A]">Let&apos;s find out before you spend a dime.</p>
+            <p className="t-body mt-3 text-[#3A3A3A]">Find out before you commit any budget.</p>
           </div>
           <CtaPair primary="primary-inverse" secondary="secondary-inverse" />
         </div>

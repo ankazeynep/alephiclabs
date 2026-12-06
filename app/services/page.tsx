@@ -39,8 +39,8 @@ export default function ServicesPage() {
             Learn it. Get guidance. Leave it to us.
           </h1>
           <p className="t-body hero-in mt-5 max-w-[640px] text-fg-2" style={{ ["--i" as string]: 1 }}>
-            Not everyone needs an agency. Some businesses need the knowledge, some need a second pair of eyes, and some
-            would rather not add another thing to their to-do list.
+            Not everyone needs an agency. Some businesses need the knowledge, some need expert guidance, and some
+            would prefer to hand the work over entirely.
           </p>
           <nav aria-label="Services on this page" className="hero-in mt-8" style={{ ["--i" as string]: 2 }}>
             <ul className="flex flex-wrap border-y border-line">
@@ -70,7 +70,7 @@ export default function ServicesPage() {
               Learn it.
             </h2>
             <div className="t-body mt-4 space-y-4 text-fg-2">
-              <p>Don&apos;t want to pay someone to do something you could learn to do yourself? Fair enough.</p>
+              <p>Prefer to build GEO capabilities in-house? We can teach you how.</p>
               <p>
                 Whether you&apos;re a business owner, a marketing professional or an agency looking to add GEO to your
                 own services, we&apos;ll teach you what you need to know to get started and keep going on your own.
@@ -109,7 +109,7 @@ export default function ServicesPage() {
             <h2 id="strategy-title" className="t-h2">
               Get guidance.
             </h2>
-            <p className="t-hero mt-4 text-fg">You have the hands. You just need to know where to put them.</p>
+            <p className="t-hero mt-4 text-fg">You have the team. We help you direct its efforts.</p>
             <div className="t-body mt-4 space-y-4 text-fg-2">
               <p>
                 If you&apos;ve already got the team to do the work, we&apos;ll help you figure out what needs fixing,
@@ -137,11 +137,11 @@ export default function ServicesPage() {
             <div className="t-body mt-4 space-y-4 text-fg-2">
               <p>
                 You&apos;ve got a business to run. From figuring out where you stand to implementing your strategy and
-                measuring what works, we&apos;ll take GEO off your to-do list.
+                measuring what works, we&apos;ll manage GEO for you.
               </p>
               <p>
-                When we say end-to-end, we mean it. We&apos;re not going to hand you a list of recommendations and wish
-                you good luck implementing them.
+                When we say end-to-end, we mean it. We don&apos;t stop at recommendations. We implement
+                them.
               </p>
             </div>
           </div>

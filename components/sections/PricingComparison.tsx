@@ -8,10 +8,10 @@ export default function PricingComparison() {
       <Container>
         <div className="max-w-[680px]" data-reveal>
           <h2 id="inhouse-title" className="t-h2">
-            Not quite what you wanted to spend? Neither is {usd(inHouseTotal)}.
+            How this compares with hiring in-house.
           </h2>
           <p className="t-body mt-4 text-fg-2">
-            Hiring someone in-house can make perfect sense. It can also get expensive rather quickly.
+            Hiring someone in-house can make perfect sense. It can also cost {usd(inHouseTotal)} per year.
           </p>
         </div>
         <div className="mt-10" data-reveal>
