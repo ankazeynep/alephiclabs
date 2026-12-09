@@ -150,6 +150,7 @@ async function check(name, fn) {
     assert.equal(await dlg.evaluate((d) => d.open), false, "click outside closes");
     await page.setViewportSize({ width: 375, height: 812 });
     await btn.click();
+    await page.waitForTimeout(400); // let the opening animation finish
     const m = await dlg.boundingBox();
     assert.ok(m.width === 375 && m.height === 812, `mobile ${m.width}x${m.height}`);
     await page.locator(".modal-close").click();

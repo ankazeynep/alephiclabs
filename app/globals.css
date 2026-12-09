@@ -1072,68 +1072,86 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
-/* GEO audit modal                                                     */
+/* GEO audit modal: dark frosted glass                                 */
 /* ------------------------------------------------------------------ */
 
 @layer components {
   .modal {
     margin: auto;
     padding: 0;
-    border: 0;
     width: calc(100% - 48px);
     max-width: 800px;
     height: 90vh;
     max-height: 90vh;
-    border-radius: 12px;
+    border-radius: 20px;
     overflow: hidden;
-    background: #ffffff;
-    color: #101010;
-    color-scheme: light;
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    color: var(--foreground);
+    color-scheme: dark;
+    /* Frosted glass: a translucent smoky pane over a blurred page, a soft sheen
+       from the top-left and a fine light edge. */
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background:
+      radial-gradient(120% 70% at 0% 0%, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0) 55%),
+      radial-gradient(90% 60% at 100% 100%, rgba(255, 255, 255, 0.04) 0%, rgba(255, 255, 255, 0) 60%),
+      rgba(22, 22, 22, 0.55);
+    -webkit-backdrop-filter: blur(28px) saturate(140%);
+    backdrop-filter: blur(28px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 30px 90px rgba(0, 0, 0, 0.6);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .modal {
+      background: var(--gradient-panel);
+    }
   }
   .modal[open] {
     display: flex;
     flex-direction: column;
   }
   .modal::backdrop {
-    background: rgba(8, 8, 8, 0.6);
-    -webkit-backdrop-filter: blur(4px);
-    backdrop-filter: blur(4px);
+    background: rgba(5, 5, 5, 0.45);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
   }
   .modal-bar {
     flex: none;
     display: flex;
     justify-content: flex-end;
-    padding: 8px 8px 0;
+    padding: 12px 12px 0;
   }
   .modal-close {
     display: grid;
     place-items: center;
     width: 36px;
     height: 36px;
-    border-radius: 6px;
-    color: #555555;
+    border-radius: 999px;
+    color: var(--foreground-muted);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     cursor: pointer;
     transition:
       background-color 180ms ease,
       color 180ms ease;
   }
   .modal-close:hover {
-    background: rgba(16, 16, 16, 0.06);
-    color: #101010;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--foreground);
   }
   .modal-body {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
   }
 
-  /* GEO audit form (inside the white modal) */
+  /* GEO audit form */
   .gaf {
     max-width: 560px;
     margin-inline: auto;
-    padding: 8px 24px 48px;
+    padding: 4px 24px 48px;
     font-size: 15px;
     line-height: 1.55;
   }
@@ -1143,12 +1161,12 @@ body {
     font-weight: 600;
     letter-spacing: -0.02em;
     text-wrap: balance;
-    color: #101010;
+    color: var(--foreground);
     margin-bottom: 36px;
   }
   .gaf-text {
     margin-top: 16px;
-    color: #3a3a3a;
+    color: var(--foreground-secondary);
   }
   .gaf-thanks {
     padding-top: 15vh;
@@ -1160,67 +1178,89 @@ body {
   .gaf-label {
     display: block;
     font-weight: 600;
-    color: #101010;
+    color: var(--foreground);
     margin-bottom: 10px;
     padding: 0;
   }
   .gaf-req {
-    color: #8a8a8a;
+    color: var(--foreground-tertiary);
     margin-left: 2px;
   }
   .gaf-desc {
     margin: -6px 0 10px;
     font-size: 13px;
-    color: #6b6b6b;
+    color: var(--foreground-muted);
   }
+  /* Glass fields: a lighter, translucent tile with a fine edge and top highlight. */
   .gaf-input {
     display: block;
     width: 100%;
-    min-height: 44px;
-    padding: 10px 12px;
-    border: 1px solid #cfcfcf;
-    border-radius: 6px;
-    background: #ffffff;
-    color: #101010;
+    min-height: 46px;
+    padding: 11px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.045);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    color: var(--foreground);
     font-size: 16px;
     line-height: 1.45;
-    transition: border-color 150ms ease;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
   }
   textarea.gaf-input {
     resize: vertical;
-    min-height: 88px;
+    min-height: 92px;
   }
   .gaf-input::placeholder {
-    color: #9a9a9a;
+    color: var(--foreground-tertiary);
   }
   .gaf-input:hover {
-    border-color: #a8a8a8;
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  .gaf-input:focus {
+    background: rgba(255, 255, 255, 0.07);
+    border-color: rgba(255, 255, 255, 0.35);
   }
   .gaf-input[aria-invalid="true"] {
-    border-color: #b3261e;
+    border-color: #f28b82;
   }
   .gaf-options {
     display: grid;
-    gap: 2px;
+    gap: 8px;
   }
   .gaf-option {
     display: flex;
     align-items: center;
     gap: 12px;
-    min-height: 44px;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.03);
     cursor: pointer;
-    color: #101010;
+    color: var(--foreground);
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  .gaf-option:hover {
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  .gaf-option:has(input:checked) {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.3);
   }
   .gaf-option input {
     width: 18px;
     height: 18px;
-    accent-color: #101010;
+    accent-color: var(--light-surface);
     cursor: pointer;
   }
   .gaf-error {
     margin-top: 8px;
     font-size: 13px;
-    color: #b3261e;
+    color: #f28b82;
   }
   .gaf-trap {
     position: absolute;
@@ -1235,7 +1275,7 @@ body {
   .gaf-status {
     margin-top: 12px;
     font-size: 13px;
-    color: #3a3a3a;
+    color: var(--foreground-secondary);
   }
   .gaf-status:empty {
     display: none;
@@ -1246,7 +1286,7 @@ body {
   }
   @media (min-width: 640px) {
     .gaf {
-      padding: 8px 40px 56px;
+      padding: 4px 40px 56px;
     }
     .gaf-title {
       font-size: 34px;
@@ -1258,6 +1298,7 @@ body {
       max-width: none;
       height: 100dvh;
       max-height: none;
+      border: 0;
       border-radius: 0;
     }
   }
@@ -1266,26 +1307,18 @@ body {
 html.modal-open {
   overflow: hidden;
 }
-/* Outside the layer so they win over the site-wide :focus-visible ring (light on dark). */
-.modal-close:focus-visible {
-  outline: 2px solid #101010;
-  outline-offset: 0;
-}
-.gaf-input:focus-visible,
 .gaf-option input:focus-visible {
-  outline: 2px solid #101010;
-  outline-offset: 1px;
-  border-color: #101010;
+  outline-offset: 3px;
 }
 
 @keyframes modal-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(8px) scale(0.99);
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   .modal[open] {
-    animation: modal-in 220ms var(--ease-out);
+    animation: modal-in 240ms var(--ease-out);
   }
 }

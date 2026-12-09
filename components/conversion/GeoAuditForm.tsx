@@ -82,7 +82,7 @@ export default function GeoAuditForm({ titleId, onClose }: { titleId: string; on
           {geoAuditForm.thanksTitle}
         </h2>
         <p className="gaf-text">{geoAuditForm.thanksBody}</p>
-        <button type="button" className="btn btn-secondary-inverse btn-inverse-focus mt-8 cursor-pointer" onClick={onClose}>
+        <button type="button" className="btn btn-secondary mt-8 cursor-pointer" onClick={onClose}>
           Close
         </button>
       </div>
@@ -110,7 +110,7 @@ export default function GeoAuditForm({ titleId, onClose }: { titleId: string; on
       <div className="gaf-actions">
         <button
           type="submit"
-          className="btn btn-primary-inverse btn-inverse-focus w-full cursor-pointer xs:w-auto"
+          className="btn btn-primary w-full cursor-pointer xs:w-auto"
           disabled={status === "sending"}
         >
           {status === "sending" ? "Sending…" : geoAuditForm.submitLabel}
