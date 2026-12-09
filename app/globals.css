@@ -1123,30 +1123,134 @@ body {
     color: #101010;
   }
   .modal-body {
-    position: relative;
     flex: 1;
     min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
-  .modal-body iframe {
+
+  /* GEO audit form (inside the white modal) */
+  .gaf {
+    max-width: 560px;
+    margin-inline: auto;
+    padding: 8px 24px 48px;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .gaf-title {
+    font-size: 30px;
+    line-height: 1.12;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    color: #101010;
+    margin-bottom: 36px;
+  }
+  .gaf-text {
+    margin-top: 16px;
+    color: #3a3a3a;
+  }
+  .gaf-thanks {
+    padding-top: 15vh;
+  }
+  .gaf-q {
+    margin-bottom: 28px;
+    min-width: 0;
+  }
+  .gaf-label {
+    display: block;
+    font-weight: 600;
+    color: #101010;
+    margin-bottom: 10px;
+    padding: 0;
+  }
+  .gaf-req {
+    color: #8a8a8a;
+    margin-left: 2px;
+  }
+  .gaf-desc {
+    margin: -6px 0 10px;
+    font-size: 13px;
+    color: #6b6b6b;
+  }
+  .gaf-input {
     display: block;
     width: 100%;
-    height: 100%;
-    border: 0;
-    transition: opacity 200ms ease;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 1px solid #cfcfcf;
+    border-radius: 6px;
+    background: #ffffff;
+    color: #101010;
+    font-size: 16px;
+    line-height: 1.45;
+    transition: border-color 150ms ease;
   }
-  .modal-loading {
-    position: absolute;
-    inset: 0;
+  textarea.gaf-input {
+    resize: vertical;
+    min-height: 88px;
+  }
+  .gaf-input::placeholder {
+    color: #9a9a9a;
+  }
+  .gaf-input:hover {
+    border-color: #a8a8a8;
+  }
+  .gaf-input[aria-invalid="true"] {
+    border-color: #b3261e;
+  }
+  .gaf-options {
     display: grid;
-    place-items: center;
+    gap: 2px;
   }
-  .modal-spinner {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    border: 1.5px solid #d9d9d9;
-    border-top-color: #101010;
-    animation: modal-spin 800ms linear infinite;
+  .gaf-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    cursor: pointer;
+    color: #101010;
+  }
+  .gaf-option input {
+    width: 18px;
+    height: 18px;
+    accent-color: #101010;
+    cursor: pointer;
+  }
+  .gaf-error {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #b3261e;
+  }
+  .gaf-trap {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .gaf-actions {
+    margin-top: 36px;
+  }
+  .gaf-status {
+    margin-top: 12px;
+    font-size: 13px;
+    color: #3a3a3a;
+  }
+  .gaf-status:empty {
+    display: none;
+  }
+  .gaf .btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+  @media (min-width: 640px) {
+    .gaf {
+      padding: 8px 40px 56px;
+    }
+    .gaf-title {
+      font-size: 34px;
+    }
   }
   @media (max-width: 639px) {
     .modal {
@@ -1162,17 +1266,18 @@ body {
 html.modal-open {
   overflow: hidden;
 }
-/* Outside the layer so it wins over the site-wide :focus-visible ring (light on dark). */
+/* Outside the layer so they win over the site-wide :focus-visible ring (light on dark). */
 .modal-close:focus-visible {
   outline: 2px solid #101010;
   outline-offset: 0;
 }
-
-@keyframes modal-spin {
-  to {
-    transform: rotate(360deg);
-  }
+.gaf-input:focus-visible,
+.gaf-option input:focus-visible {
+  outline: 2px solid #101010;
+  outline-offset: 1px;
+  border-color: #101010;
 }
+
 @keyframes modal-in {
   from {
     opacity: 0;

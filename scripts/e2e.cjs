@@ -22,7 +22,7 @@ async function check(name, fn) {
     passed++;
     console.log(`  ok  ${name}`);
   } catch (e) {
-    console.log(`  FAIL ${name}\n       ${e.message.split("\n")[0]}`);
+    console.log(`  FAIL ${name}\n       ${e.message.split("\n").filter(Boolean).slice(0, 4).join(" | ")}`);
     process.exitCode = 1;
   }
 }
@@ -122,29 +122,30 @@ async function check(name, fn) {
     assert.equal(await page.locator("form").count(), 0, "no fake forms on contact page");
   });
 
-  await check("GEO audit modal: opens in place, traps focus, closes and keeps the form", async () => {
+  await check("GEO audit modal: opens in place, traps focus, closes and keeps answers", async () => {
     await page.goto(BASE + "/pricing", { waitUntil: "networkidle" });
-    assert.equal(await page.locator("dialog iframe").count(), 0, "form must not load before opening");
+    assert.equal(await page.locator("dialog form").count(), 0, "form must not render before opening");
     const url = page.url();
     const btn = page.locator("main button", { hasText: "Request a Free GEO Audit" }).first();
     const dlg = page.locator("dialog#geo-audit-modal");
     await btn.click();
     await dlg.waitFor({ state: "visible" });
     assert.ok(await dlg.evaluate((d) => d.matches(":modal")));
-    assert.equal(await dlg.getAttribute("aria-labelledby"), "geo-audit-modal-title");
-    assert.equal(await page.locator("dialog iframe").getAttribute("src"), "https://rigorous-pair-a1c.notion.site/ebd/42fc6ec935b780b28657c6526440b764");
+    assert.equal(await page.locator("#geo-audit-modal-title").innerText(), "Get Your GEO Audit. It’s on the house!");
+    assert.equal(await page.locator("dialog iframe").count(), 0, "no third-party frame");
     assert.equal(page.url(), url);
     assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), "hidden");
     assert.equal(await page.evaluate(() => document.activeElement.getAttribute("aria-label")), "Close");
     const box = await dlg.boundingBox();
     assert.ok(box.width <= 800 && box.height <= 0.9 * 900 + 1, `size ${box.width}x${box.height}`);
-    await page.evaluate(() => (document.querySelector("dialog iframe").dataset.mark = "1"));
+    await page.getByLabel("Your full name").fill("Persistence check");
     await page.keyboard.press("Escape");
-    assert.equal(await dlg.evaluate((d) => d.open), false, "Escape closes");
-    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), "visible");
+    assert.equal(await dlg.evaluate((d) => d.open), false, "Escape closes, even from inside the form");
+    // The dialog's close event (which unlocks scrolling) fires just after it closes.
+    await page.waitForFunction(() => getComputedStyle(document.documentElement).overflow === "visible", null, { timeout: 2000 });
     assert.equal(await page.evaluate(() => document.activeElement.textContent), "Request a Free GEO Audit");
     await btn.click();
-    assert.equal(await page.locator("dialog iframe").getAttribute("data-mark"), "1", "iframe kept between openings");
+    assert.equal(await page.getByLabel("Your full name").inputValue(), "Persistence check", "answers kept between openings");
     await page.mouse.click(10, 450);
     assert.equal(await dlg.evaluate((d) => d.open), false, "click outside closes");
     await page.setViewportSize({ width: 375, height: 812 });
@@ -153,6 +154,54 @@ async function check(name, fn) {
     assert.ok(m.width === 375 && m.height === 812, `mobile ${m.width}x${m.height}`);
     await page.locator(".modal-close").click();
     await page.setViewportSize({ width: 1280, height: 900 });
+  });
+
+  await check("GEO audit form: validation, then submission feedback", async () => {
+    await page.goto(BASE + "/contact", { waitUntil: "networkidle" });
+    await page.locator("main button", { hasText: "Request a Free GEO Audit" }).click();
+    const dlg = page.locator("dialog#geo-audit-modal");
+    await dlg.getByRole("button", { name: "Get my audit" }).click();
+    assert.equal(await dlg.getByText("This question is required.").count(), 7);
+    assert.equal(await page.evaluate(() => document.activeElement.id), "gaf-name", "focus moves to the first problem");
+    assert.equal(await page.getByLabel("Your full name").getAttribute("aria-invalid"), "true");
+    await page.getByLabel("Your full name").fill("Jane Example");
+    await page.getByLabel("Your work email").fill("jane@");
+    await page.getByLabel("Your company’s name").fill("Example Co");
+    await page.getByLabel("Your website").fill("example.com");
+    await page.getByLabel("What does your business do?").fill("We sell examples.");
+    await dlg.getByRole("checkbox", { name: "Local" }).check();
+    await page.getByLabel("Who are your main competitors?").fill("Other Co");
+    await dlg.getByRole("button", { name: "Get my audit" }).click();
+    assert.equal(await dlg.getByText("Enter a valid email address.").count(), 1);
+    await page.getByLabel("Your work email").fill("jane@example.com");
+    // Stand in for the server so no real row is written to Notion.
+    let sent;
+    await page.route("**/api/geo-audit", (r) => {
+      sent = JSON.parse(r.request().postData());
+      r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+    });
+    await dlg.getByRole("button", { name: "Get my audit" }).click();
+    await dlg.getByText("We got your info! Thank you.").waitFor();
+    assert.deepEqual(sent.markets, ["Local"]);
+    assert.equal(sent.website, "example.com");
+    await page.unroute("**/api/geo-audit");
+    await page.locator(".modal-close").click();
+  });
+
+  await check("GEO audit API: rejects bad input and spam, and reports a missing Notion key", async () => {
+    const post = (body) => page.request.post(BASE + "/api/geo-audit", { data: body });
+    const bad = await post({ startedAt: Date.now() - 10000, name: "x" });
+    assert.equal(bad.status(), 400);
+    assert.ok((await bad.json()).fieldErrors.email);
+    const trap = await post({ startedAt: Date.now() - 10000, homepage: "spam" });
+    assert.equal(trap.status(), 200, "honeypot answers quietly");
+    const full = { name: "A", email: "a@example.com", company: "B", website: "example.com", business: "C", markets: ["Local"], competitors: "D" };
+    const tooFast = await post({ ...full, startedAt: Date.now() });
+    assert.equal(tooFast.status(), 200, "too-fast submissions answer quietly");
+    if (!process.env.NOTION_TOKEN) {
+      const res = await post({ ...full, startedAt: Date.now() - 10000 });
+      assert.equal(res.status(), 503);
+    }
   });
 
   await check("services page shows no prices", async () => {

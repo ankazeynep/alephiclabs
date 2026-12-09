@@ -1,9 +1,10 @@
 "use client";
 
-import Button, { buttonClass, type ButtonVariant } from "@/components/ui/Button";
-import { ctaHref, ctaLabels, embedUrl } from "@/lib/conversion";
+import { buttonClass, type ButtonVariant } from "@/components/ui/Button";
+import { ctaLabels } from "@/lib/conversion";
 import { openGeoAudit } from "./GeoAuditModal";
 
+/** Opens the site-wide GEO audit form modal. */
 export default function GeoAuditButton({
   variant = "secondary",
   className,
@@ -11,14 +12,6 @@ export default function GeoAuditButton({
   variant?: ButtonVariant;
   className?: string;
 }) {
-  // Without an embed URL configured, fall back to the plain link.
-  if (!embedUrl("audit")) {
-    return (
-      <Button href={ctaHref("audit")} variant={variant} className={className}>
-        {ctaLabels.geoAudit}
-      </Button>
-    );
-  }
   return (
     <button
       type="button"

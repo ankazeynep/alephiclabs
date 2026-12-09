@@ -20,8 +20,8 @@ const directUrl = (intent: Intent) =>
 
 /**
  * Where each contact button leads, in order of preference:
- * ("Request a Free GEO Audit" always opens the site-wide GEO audit modal when its
- * embed URL is set; the rules below then apply to "Book a Free Call" only.)
+ * ("Request a Free GEO Audit" always opens the site-wide GEO audit form modal;
+ * the rules below apply to "Book a Free Call" only.)
  * 1. an embedded form (…EmbedUrl), shown further down this page;
  * 2. an external form or booking page (…Url), opened in a new tab;
  * 3. nothing configured yet: the button jumps to the LinkedIn profiles below.
@@ -36,7 +36,8 @@ function destination(intent: Intent): { href: string; embed?: string } {
 
 export default function ContactActions() {
   const targets = { call: destination("call"), audit: destination("audit") };
-  const configured = targets.call.href !== "#people" || Boolean(embedUrl("audit"));
+  // The GEO audit form is built into the site, so visitors can always reach us online.
+  const configured = true;
 
   return (
     <div>
