@@ -14,7 +14,7 @@ export default function FounderProfile() {
             <h2 id="founder-title" className="t-h2">
               {people.alperen.name}
             </h2>
-            <p className="t-label mt-2 text-fg-muted">Founder, Alephic Labs</p>
+            <p className="t-label mt-2 text-fg-muted">Founder, Alephic AI</p>
           </div>
           <div className="col-span-4 md:col-span-6 lg:col-span-6 lg:col-start-5">
             <div className="t-body space-y-4 text-fg-2">
@@ -27,7 +27,7 @@ export default function FounderProfile() {
                 than six years of industry experience, including Warner Bros. and his current role as a Growth
                 Marketing Manager at Google.
               </p>
-              <p>He is based in San Francisco, California, where Alephic Labs is headquartered.</p>
+              <p>He is based in San Francisco, California, where Alephic AI is headquartered.</p>
             </div>
             <ul className="mt-8 flex flex-wrap gap-y-3 border-y border-line py-4" aria-label="Areas of expertise">
               {expertise.map((e, i) => (

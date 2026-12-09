@@ -10,11 +10,11 @@ const assert = require("node:assert/strict");
 const BASE = process.argv[2] || "http://localhost:3000";
 const GA = process.env.E2E_GA === "1";
 const routes = {
-  "/": "GEO & AEO Services | Alephic Labs",
-  "/about": "About Us | Alephic Labs",
-  "/services": "GEO & AEO Training, Strategy and Execution | Alephic Labs",
-  "/pricing": "GEO & AEO Pricing | Alephic Labs",
-  "/contact": "Book a Call or Request a GEO Audit | Alephic Labs",
+  "/": "GEO & AEO Services | Alephic AI",
+  "/about": "About Us | Alephic AI",
+  "/services": "GEO & AEO Training, Strategy and Execution | Alephic AI",
+  "/pricing": "GEO & AEO Pricing | Alephic AI",
+  "/contact": "Book a Call or Request a GEO Audit | Alephic AI",
 };
 const banned = ["Get Started", "Learn More", "Buy Now", "Get the Course", "Schedule a Consultation", "Get a Quote", "Contact Sales", "Book Your Session", "Discover More", "Sign Up"];
 

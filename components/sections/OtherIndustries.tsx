@@ -16,7 +16,7 @@ const industries: { title: string; body: string; facts?: string[] }[] = [
   },
 ];
 
-/** About page: the other areas Alephic Labs works in, beyond GEO and AEO. */
+/** About page: the other areas Alephic AI works in, beyond GEO and AEO. */
 export default function OtherIndustries() {
   return (
     <section aria-labelledby="industries-title" className="section !pt-0 bg-bg">

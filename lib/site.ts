@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "");
 
 export const siteConfig = {
-  name: "Alephic Labs",
+  name: "Alephic AI",
   tagline: "GEO & AEO. Grounded in evidence.",
   description:
     "GEO and AEO training, strategy consulting and end-to-end execution. Make your business easier for AI systems to discover, understand and reference.",
@@ -36,32 +36,32 @@ type PageKey = "home" | "about" | "services" | "pricing" | "contact";
 export const pageMeta: Record<PageKey, { path: string; title: string; description: string }> = {
   home: {
     path: "/",
-    title: "GEO & AEO Services | Alephic Labs",
+    title: "GEO & AEO Services | Alephic AI",
     description: siteConfig.description,
   },
   about: {
     path: "/about",
-    title: "About Us | Alephic Labs",
+    title: "About Us | Alephic AI",
     description:
-      "Meet Alephic Labs, a boutique marketing agency and app studio grounded in technology, mathematics, evidence and experimentation.",
+      "Meet Alephic AI, a boutique marketing agency and app studio grounded in technology, mathematics, evidence and experimentation.",
   },
   services: {
     path: "/services",
-    title: "GEO & AEO Training, Strategy and Execution | Alephic Labs",
+    title: "GEO & AEO Training, Strategy and Execution | Alephic AI",
     description:
       "Learn GEO yourself, work with an experienced strategy consultant or choose end-to-end generative and answer engine optimization services.",
   },
   pricing: {
     path: "/pricing",
-    title: "GEO & AEO Pricing | Alephic Labs",
+    title: "GEO & AEO Pricing | Alephic AI",
     description:
       "Transparent pricing for GEO and AEO training, hourly consulting and monthly end-to-end execution services.",
   },
   contact: {
     path: "/contact",
-    title: "Book a Call or Request a GEO Audit | Alephic Labs",
+    title: "Book a Call or Request a GEO Audit | Alephic AI",
     description:
-      "Speak directly with Alephic Labs about GEO and AEO training, consulting, execution or a free AI visibility audit.",
+      "Speak directly with Alephic AI about GEO and AEO training, consulting, execution or a free AI visibility audit.",
   },
 };
 

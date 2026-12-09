@@ -29,7 +29,7 @@ const plexMono = IBM_Plex_Mono({
 
 export const metadata: Metadata = {
   ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
-  title: { default: "GEO & AEO Services | Alephic Labs", template: "%s | Alephic Labs" },
+  title: { default: "GEO & AEO Services | Alephic AI", template: "%s | Alephic AI" },
   description: siteConfig.description,
   applicationName: siteConfig.name,
   robots: { index: true, follow: true },

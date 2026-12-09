@@ -5,9 +5,9 @@ export default function Wordmark({ className = "" }: { className?: string }) {
     <Link
       href="/"
       className={`inline-flex items-center text-[19px] font-semibold leading-none tracking-[-0.045em] text-fg ${className}`}
-      aria-label="Alephic Labs, home"
+      aria-label="Alephic AI, home"
     >
-      alephic labs
+      Alephic AI
     </Link>
   );
 }

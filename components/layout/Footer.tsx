@@ -29,7 +29,7 @@ export default function Footer() {
           </nav>
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line-subtle pt-6">
-          <p className="text-[12px] text-fg-3">© {year} Alephic Labs. All rights reserved.</p>
+          <p className="text-[12px] text-fg-3">© {year} Alephic AI. All rights reserved.</p>
           <CookieSettingsLink />
         </div>
       </div>
