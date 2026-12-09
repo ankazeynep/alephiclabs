@@ -6,6 +6,9 @@ import Footer from "@/components/layout/Footer";
 import RevealObserver from "@/components/layout/RevealObserver";
 import GeoAuditModal from "@/components/conversion/GeoAuditModal";
 import Analytics from "@/components/analytics/Analytics";
+import CookieBanner from "@/components/analytics/CookieBanner";
+import { gaMeasurementId } from "@/lib/analytics";
+import { consentDefaultsScript } from "@/lib/consent";
 import JsonLd from "@/components/seo/JsonLd";
 import { organizationSchema } from "@/lib/schema";
 import { siteConfig, siteUrl } from "@/lib/site";
@@ -45,6 +48,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           // Enables entrance animations only when JavaScript is available.
           dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }}
         />
+        {gaMeasurementId && (
+          <script
+            // Google Consent Mode: tracking stays off until the visitor accepts cookies.
+            dangerouslySetInnerHTML={{ __html: consentDefaultsScript() }}
+          />
+        )}
       </head>
       <body>
         <Navbar />
@@ -55,6 +64,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <RevealObserver />
         <GeoAuditModal />
         <Analytics />
+        <CookieBanner />
         <JsonLd data={organizationSchema()} />
       </body>
     </html>

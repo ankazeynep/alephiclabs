@@ -16,6 +16,7 @@ export default function Analytics() {
   }, []);
 
   if (!gaMeasurementId) return null;
+  // Consent defaults ("denied" until the visitor accepts) are set earlier, in <head> (lib/consent.ts).
   return (
     <>
       <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`} strategy="afterInteractive" />

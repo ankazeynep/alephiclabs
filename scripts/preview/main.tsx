@@ -5,6 +5,7 @@ import Footer from "@/components/layout/Footer";
 import RevealObserver from "@/components/layout/RevealObserver";
 import GeoAuditModal from "@/components/conversion/GeoAuditModal";
 import Analytics from "@/components/analytics/Analytics";
+import CookieBanner from "@/components/analytics/CookieBanner";
 import HomePage from "@/app/page";
 import AboutPage from "@/app/about/page";
 import ServicesPage from "@/app/services/page";
@@ -48,6 +49,7 @@ function App() {
       <RevealObserver />
       <GeoAuditModal />
       <Analytics />
+      <CookieBanner />
     </>
   );
 }

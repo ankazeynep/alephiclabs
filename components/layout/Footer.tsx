@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Wordmark from "./Wordmark";
+import CookieSettingsLink from "@/components/analytics/CookieSettingsLink";
 import { navItems, siteConfig } from "@/lib/site";
 
 export default function Footer() {
@@ -27,9 +28,10 @@ export default function Footer() {
             </ul>
           </nav>
         </div>
-        <p className="mt-10 border-t border-line-subtle pt-6 text-[12px] text-fg-3">
-          © {year} Alephic Labs. All rights reserved.
-        </p>
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line-subtle pt-6">
+          <p className="text-[12px] text-fg-3">© {year} Alephic Labs. All rights reserved.</p>
+          <CookieSettingsLink />
+        </div>
       </div>
     </footer>
   );

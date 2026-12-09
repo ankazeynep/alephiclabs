@@ -1,11 +1,14 @@
 /**
  * Functional checks against a running server (default http://localhost:3000).
  * Requires Playwright with Chromium available: node scripts/e2e.cjs [baseUrl]
+ * Set E2E_GA=1 when the server was built with NEXT_PUBLIC_GA_MEASUREMENT_ID, to test
+ * the cookie banner and Consent Mode; otherwise the checks confirm no banner shows.
  */
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
 
 const BASE = process.argv[2] || "http://localhost:3000";
+const GA = process.env.E2E_GA === "1";
 const routes = {
   "/": "GEO & AEO Services | Alephic Labs",
   "/about": "About Us | Alephic Labs",
@@ -32,6 +35,50 @@ async function check(name, fn) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+
+  await check(GA ? "cookie banner: consent defaults, decline, reopen, accept" : "no cookie banner without a tracking tag", async () => {
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    const banner = page.getByRole("region", { name: "Your privacy, your choice." });
+    const settings = page.locator("footer").getByRole("button", { name: "Cookie settings" });
+    if (!GA) {
+      assert.equal(await banner.count(), 0, "banner shown without a tracking tag");
+      assert.equal(await settings.count(), 0, "footer link shown without a tracking tag");
+      return;
+    }
+    const consent = () =>
+      page.evaluate(() => (window.dataLayer || []).filter((a) => a[0] === "consent").map((a) => [a[1], a[2].analytics_storage, a[2].ad_user_data]));
+    await banner.waitFor();
+    assert.deepEqual((await consent())[0], ["default", "denied", "denied"], "consent must default to denied before the tag");
+    const firstConsent = await page.evaluate(() => (window.dataLayer || []).findIndex((a) => a[0] === "consent"));
+    const firstConfig = await page.evaluate(() => (window.dataLayer || []).findIndex((a) => a[0] === "config"));
+    assert.ok(firstConsent >= 0 && firstConsent < firstConfig, "consent default must come before config");
+    const box = await banner.boundingBox();
+    assert.ok(box.width <= 460 && box.y + box.height <= 900, "banner sits inside the viewport");
+    const btns = await banner.getByRole("button").evaluateAll((b) => b.map((x) => [x.textContent, Math.round(x.getBoundingClientRect().width)]));
+    assert.deepEqual(btns.map((b) => b[0]), ["Decline", "Accept"]);
+    assert.equal(btns[0][1], btns[1][1], "Decline and Accept are the same size");
+    await page.evaluate(() => (document.cookie = "_ga=GA1.1.123; path=/"));
+    await banner.getByRole("button", { name: "Decline" }).click();
+    assert.equal(await banner.count(), 0);
+    assert.deepEqual((await consent()).at(-1), ["update", "denied", "denied"]);
+    assert.ok(!(await page.evaluate(() => document.cookie)).includes("_ga="), "declining removes Google cookies");
+    await page.reload({ waitUntil: "networkidle" });
+    assert.equal(await banner.count(), 0, "a saved choice is not asked again");
+    assert.deepEqual((await consent()).map((c) => c[0]), ["default"], "declined visitors stay denied");
+    await settings.click();
+    await banner.waitFor();
+    assert.ok(await banner.getByText("Current choice: declined.").isVisible());
+    assert.equal(await page.evaluate(() => document.activeElement.id), "cookie-banner-title", "focus moves to the banner");
+    await banner.getByRole("button", { name: "Accept" }).click();
+    assert.deepEqual((await consent()).at(-1), ["update", "granted", "granted"]);
+    await page.reload({ waitUntil: "networkidle" });
+    assert.deepEqual((await consent()).map((c) => c.slice(0, 2)), [["default", "denied"], ["update", "granted"]], "an acceptance is restored on return");
+    const m = await browser.newPage({ viewport: { width: 375, height: 812 } });
+    await m.goto(BASE + "/contact", { waitUntil: "networkidle" });
+    const mb = await m.getByRole("region", { name: "Your privacy, your choice." }).boundingBox();
+    assert.ok(mb.x >= 12 && mb.x + mb.width <= 363 && mb.y + mb.height <= 812, `mobile banner fits: ${JSON.stringify(mb)}`);
+    await m.close();
+  });
 
   for (const [path, title] of Object.entries(routes)) {
     await check(`route ${path} loads with title, one h1, nav state`, async () => {
@@ -208,7 +255,7 @@ async function check(name, fn) {
   await check("analytics: button clicks and form submission are recorded", async () => {
     await page.context().route("**://calendly.com/**", (r) => r.abort());
     await page.goto(BASE + "/", { waitUntil: "networkidle" });
-    assert.equal(await page.locator('script[src*="googletagmanager"]').count(), 0, "no GA script without a Measurement ID");
+    assert.equal(await page.locator('script[src*="googletagmanager"]').count(), GA ? 1 : 0, "GA script only with a Measurement ID");
     const events = () =>
       page.evaluate(() => (window.dataLayer || []).filter((a) => a[0] === "event").map((a) => [a[1], a[2].button_location || a[2].form_name]));
     const [popup] = await Promise.all([
