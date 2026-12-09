@@ -13,9 +13,18 @@ export function organizationSchema() {
       "@type": "Person",
       name: people.alperen.name,
       jobTitle: "Founder",
+      alumniOf: { "@type": "CollegeOrUniversity", name: "University of Rochester" },
       sameAs: [people.alperen.linkedin],
     },
-    knowsAbout: ["Generative Engine Optimization", "Answer Engine Optimization", "Search Engine Optimization"],
+    address: { "@type": "PostalAddress", addressLocality: "San Francisco", addressRegion: "CA", addressCountry: "US" },
+    knowsAbout: [
+      "Generative Engine Optimization",
+      "Answer Engine Optimization",
+      "Search Engine Optimization",
+      "Mobile app development",
+      "Agentic AI infrastructure",
+      "AI model training",
+    ],
   };
 }
 

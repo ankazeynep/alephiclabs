@@ -1,6 +1,7 @@
 import Container from "@/components/layout/Container";
 import BookCallButton from "@/components/conversion/BookCallButton";
 import FounderProfile from "@/components/sections/FounderProfile";
+import OtherIndustries from "@/components/sections/OtherIndustries";
 import MethodologyDiagram from "@/components/diagrams/MethodologyDiagram";
 import { buildMetadata } from "@/lib/site";
 
@@ -46,6 +47,8 @@ export default function AboutPage() {
       </section>
 
       <FounderProfile />
+
+      <OtherIndustries />
 
       <section aria-labelledby="method-title" className="section bg-bg-2">
         <Container>

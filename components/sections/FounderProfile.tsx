@@ -20,13 +20,14 @@ export default function FounderProfile() {
             <div className="t-body space-y-4 text-fg-2">
               <p>
                 Alperen graduated with honors in Mathematics and Mathematical Economics from the University of
-                Rochester.
+                Rochester in New York.
               </p>
               <p>
                 His background spans econometrics, game theory, market design and applied statistics, alongside more
                 than six years of industry experience, including Warner Bros. and his current role as a Growth
                 Marketing Manager at Google.
               </p>
+              <p>He is based in San Francisco, California, where Alephic Labs is headquartered.</p>
             </div>
             <ul className="mt-8 flex flex-wrap gap-y-3 border-y border-line py-4" aria-label="Areas of expertise">
               {expertise.map((e, i) => (
