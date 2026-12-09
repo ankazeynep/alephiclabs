@@ -5,6 +5,7 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import RevealObserver from "@/components/layout/RevealObserver";
 import GeoAuditModal from "@/components/conversion/GeoAuditModal";
+import Analytics from "@/components/analytics/Analytics";
 import JsonLd from "@/components/seo/JsonLd";
 import { organizationSchema } from "@/lib/schema";
 import { siteConfig, siteUrl } from "@/lib/site";
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <Footer />
         <RevealObserver />
         <GeoAuditModal />
+        <Analytics />
         <JsonLd data={organizationSchema()} />
       </body>
     </html>

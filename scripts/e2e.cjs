@@ -205,6 +205,33 @@ async function check(name, fn) {
     }
   });
 
+  await check("analytics: button clicks and form submission are recorded", async () => {
+    await page.context().route("**://calendly.com/**", (r) => r.abort());
+    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    assert.equal(await page.locator('script[src*="googletagmanager"]').count(), 0, "no GA script without a Measurement ID");
+    const events = () =>
+      page.evaluate(() => (window.dataLayer || []).filter((a) => a[0] === "event").map((a) => [a[1], a[2].button_location || a[2].form_name]));
+    const [popup] = await Promise.all([
+      page.waitForEvent("popup"),
+      page.locator("header").getByRole("link", { name: "Book a Free Call" }).filter({ visible: true }).click(),
+    ]);
+    await popup.close();
+    await page.locator("#hero-title").scrollIntoViewIfNeeded();
+    await page.locator("main button", { hasText: "Request a Free GEO Audit" }).first().click();
+    await page.locator(".modal-close").click();
+    assert.deepEqual(await events(), [["book_call_click", "navigation"], ["geo_audit_request_click", "hero"]]);
+    await page.route("**/api/geo-audit", (r) => r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' }));
+    await page.locator("main button", { hasText: "Request a Free GEO Audit" }).first().click();
+    const full = { "Your full name": "A", "Your work email": "a@example.com", "Your company’s name": "B", "Your website": "example.com", "What does your business do?": "C", "Who are your main competitors?": "D" };
+    for (const [label, v] of Object.entries(full)) await page.getByLabel(label).fill(v);
+    await page.locator("dialog").getByRole("checkbox", { name: "Local" }).check();
+    await page.locator("dialog").getByRole("button", { name: "Get my audit" }).click();
+    await page.locator("dialog").getByText("We got your info! Thank you.").waitFor();
+    assert.deepEqual((await events()).at(-1), ["generate_lead", "geo_audit"]);
+    await page.unroute("**/api/geo-audit");
+    await page.context().unroute("**://calendly.com/**");
+  });
+
   await check("services page shows no prices", async () => {
     await page.goto(BASE + "/services", { waitUntil: "networkidle" });
     const text = await page.locator("main").innerText();

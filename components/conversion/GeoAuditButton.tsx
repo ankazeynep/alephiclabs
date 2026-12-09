@@ -18,6 +18,7 @@ export default function GeoAuditButton({
       className={`${buttonClass(variant, false, className)} cursor-pointer`}
       aria-haspopup="dialog"
       aria-controls="geo-audit-modal"
+      data-track="geo_audit_request_click"
       onClick={openGeoAudit}
     >
       {ctaLabels.geoAudit}

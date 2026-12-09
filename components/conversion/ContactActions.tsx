@@ -57,6 +57,7 @@ export default function ContactActions() {
                     variant={p.intent === "call" ? "primary" : "secondary"}
                     icon={p.intent === "call"}
                     className="w-full xs:w-auto"
+                    track="book_call_click"
                   >
                     {label}
                   </Button>

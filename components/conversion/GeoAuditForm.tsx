@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type FormEvent } from "react";
+import { track } from "@/lib/analytics";
 import { emptyValues, fields, geoAuditForm, maxLength, validate, type Field, type Values } from "@/lib/geoAuditForm";
 
 /** The claude.ai preview build has no server, so it cannot send answers. */
@@ -60,6 +61,7 @@ export default function GeoAuditForm({ titleId, onClose }: { titleId: string; on
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok) {
         setStatus("sent");
+        track("generate_lead", { form_name: "geo_audit" });
         requestAnimationFrame(() => thanks.current?.focus());
         return;
       }

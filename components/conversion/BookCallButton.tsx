@@ -13,7 +13,14 @@ export default function BookCallButton({
   className?: string;
 }) {
   return (
-    <Button href={ctaHref("call")} variant={variant} compact={compact} icon={icon} className={className}>
+    <Button
+      href={ctaHref("call")}
+      variant={variant}
+      compact={compact}
+      icon={icon}
+      className={className}
+      track="book_call_click"
+    >
       {ctaLabels.bookCall}
     </Button>
   );

@@ -12,6 +12,8 @@ type Props = {
   icon?: boolean;
   compact?: boolean;
   className?: string;
+  /** Analytics event to report when clicked (see lib/analytics.ts). */
+  track?: string;
 };
 
 /** Class list shared by link buttons and <button> elements that open a dialog. */
@@ -28,6 +30,7 @@ export default function Button({
   icon = false,
   compact = false,
   className = "",
+  track,
 }: Props) {
   const cls = buttonClass(variant, compact, className);
   const content = (
@@ -38,13 +41,13 @@ export default function Button({
   );
   if (isExternal(href)) {
     return (
-      <a href={href} className={cls} target="_blank" rel="noopener noreferrer">
+      <a href={href} className={cls} target="_blank" rel="noopener noreferrer" data-track={track}>
         {content}
       </a>
     );
   }
   return (
-    <Link href={href} className={cls}>
+    <Link href={href} className={cls} data-track={track}>
       {content}
     </Link>
   );

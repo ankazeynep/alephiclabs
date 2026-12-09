@@ -18,6 +18,7 @@ npm run test:e2e     # functional checks against a running server (needs Playwri
 | GEO audit form → Notion | Questions in `lib/geoAuditForm.ts`; server route `app/api/geo-audit/route.ts`. Set env `NOTION_TOKEN` (secret of a Notion integration with access to the "Free GEO Audit Requests (Website)" database). Optional env `NOTION_GEO_AUDIT_DATABASE_ID` overrides the database. Needs server hosting (not `STATIC_EXPORT`). |
 | Exact Alephic Labs purple | `app/globals.css` → `--brand-accent` (currently the neutral fallback `#f2f2f2`) |
 | Production domain (canonical URLs, sitemap entries, robots sitemap line, JSON-LD `url`) | env `NEXT_PUBLIC_SITE_URL=https://…` |
+| Google Analytics 4 | env `NEXT_PUBLIC_GA_MEASUREMENT_ID=G-…`. Events: `book_call_click`, `geo_audit_request_click` (both with `button_location`), `generate_lead` (audit form saved). See `lib/analytics.ts`. |
 | Prices | `lib/pricing.ts` |
 | Market statistics | `lib/stats.ts` |
 | Calculator defaults / formulas | `lib/calculator.ts` (tests in `lib/calculator.test.ts`) |
