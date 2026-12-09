@@ -28,6 +28,8 @@ await build({
   define: {
     "process.env.NODE_ENV": '"production"',
     "process.env.NEXT_PUBLIC_SITE_URL": '""',
+    // The claude.ai preview host blocks iframes from other sites.
+    "process.env.NEXT_PUBLIC_PREVIEW_HOST": '"1"',
   },
   logLevel: "warning",
 });

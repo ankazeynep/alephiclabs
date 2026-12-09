@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
-import { ctaLabels, embedUrl } from "@/lib/conversion";
+import { conversionConfig, ctaLabels, embedUrl } from "@/lib/conversion";
 
 const OPEN_EVENT = "alephic:open-geo-audit";
+/** Set only in the claude.ai preview build, whose host refuses iframes from other sites. */
+const previewHost = process.env.NEXT_PUBLIC_PREVIEW_HOST === "1";
 
 /** Opens the GEO audit modal from anywhere on the site. */
 export function openGeoAudit() {
@@ -73,22 +75,43 @@ export default function GeoAuditModal() {
           <X size={18} strokeWidth={1.5} aria-hidden="true" />
         </button>
       </div>
-      <div className="modal-body" aria-busy={!loaded}>
-        {!loaded && (
-          <div className="modal-loading" role="status">
-            <span className="modal-spinner" aria-hidden="true" />
-            <span className="sr-only">Loading form</span>
+      {previewHost ? (
+        <div className="modal-body grid place-items-center p-8 text-center">
+          <div className="max-w-[420px] space-y-4 text-[15px] leading-relaxed text-[#3a3a3a]">
+            <p>
+              This preview can&apos;t display forms from other websites. On the live website, the GEO audit form appears
+              here.
+            </p>
+            <p>
+              <a
+                href={conversionConfig.geoAuditUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline underline-offset-4"
+              >
+                Open the form in a new tab
+              </a>
+            </p>
           </div>
-        )}
-        {requested && (
-          <iframe
-            src={src}
-            title={`${ctaLabels.geoAudit} form`}
-            className={loaded ? "" : "opacity-0"}
-            onLoad={() => setLoaded(true)}
-          />
-        )}
-      </div>
+        </div>
+      ) : (
+        <div className="modal-body" aria-busy={!loaded}>
+          {!loaded && (
+            <div className="modal-loading" role="status">
+              <span className="modal-spinner" aria-hidden="true" />
+              <span className="sr-only">Loading form</span>
+            </div>
+          )}
+          {requested && (
+            <iframe
+              src={src}
+              title={`${ctaLabels.geoAudit} form`}
+              className={loaded ? "" : "opacity-0"}
+              onLoad={() => setLoaded(true)}
+            />
+          )}
+        </div>
+      )}
     </dialog>
   );
 }
