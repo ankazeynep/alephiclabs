@@ -4,14 +4,16 @@
  * Paste the real destinations here once they exist:
  * - bookCallUrl / geoAuditUrl: where the CTA buttons should send visitors
  *   (an external booking page, or leave empty to use the contact page).
- * - bookCallEmbedUrl / geoAuditEmbedUrl: an embeddable form URL shown on
- *   /contact underneath the matching panel (rendered in a responsive iframe).
+ * - bookCallEmbedUrl: an embeddable form URL shown on /contact underneath the
+ *   matching panel (rendered in a responsive iframe).
+ * - geoAuditEmbedUrl: the Notion form's official embed URL. When set, every
+ *   "Request a Free GEO Audit" button opens it in a modal (GeoAuditModal).
  */
 export const conversionConfig = {
   bookCallUrl: "https://calendly.com/umay-alephic/60min",
   geoAuditUrl: "https://rigorous-pair-a1c.notion.site/42fc6ec935b780b28657c6526440b764?pvs=105",
   bookCallEmbedUrl: "",
-  geoAuditEmbedUrl: "",
+  geoAuditEmbedUrl: "https://rigorous-pair-a1c.notion.site/ebd/42fc6ec935b780b28657c6526440b764",
 };
 
 /** Minimum height for a real embedded form, in px. */

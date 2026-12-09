@@ -14,6 +14,13 @@ type Props = {
   className?: string;
 };
 
+/** Class list shared by link buttons and <button> elements that open a dialog. */
+export function buttonClass(variant: ButtonVariant = "primary", compact = false, className = "") {
+  return `btn btn-${variant} ${variant.endsWith("inverse") ? "btn-inverse-focus" : ""} ${
+    compact ? "btn-compact" : ""
+  } ${className}`;
+}
+
 export default function Button({
   href,
   children,
@@ -22,9 +29,7 @@ export default function Button({
   compact = false,
   className = "",
 }: Props) {
-  const cls = `btn btn-${variant} ${variant.endsWith("inverse") ? "btn-inverse-focus" : ""} ${
-    compact ? "btn-compact" : ""
-  } ${className}`;
+  const cls = buttonClass(variant, compact, className);
   const content = (
     <>
       <span>{children}</span>

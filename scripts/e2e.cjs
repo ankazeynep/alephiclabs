@@ -42,13 +42,15 @@ async function check(name, fn) {
       const current = await page.locator('header nav[aria-label="Primary"] >> [aria-current="page"]').first().getAttribute("href");
       assert.equal(current, path);
       const CALL = "https://calendly.com/umay-alephic/60min";
-      const AUDIT = "https://rigorous-pair-a1c.notion.site/42fc6ec935b780b28657c6526440b764?pvs=105";
-      for (const [label, url] of [["Book a Free Call", CALL], ["Request a Free GEO Audit", AUDIT]]) {
+      for (const [label, url] of [["Book a Free Call", CALL]]) {
         const links = await page.locator("a", { hasText: new RegExp(`^${label}$`) }).evaluateAll((a) =>
           a.map((x) => [x.getAttribute("href"), x.getAttribute("target")]));
         if (label === "Book a Free Call") assert.ok(links.length > 0);
         assert.ok(links.every(([h, t]) => h === url && t === "_blank"), `${label} links ${JSON.stringify(links)}`);
       }
+      assert.equal(await page.locator("a", { hasText: /^Request a Free GEO Audit$/ }).count(), 0, "audit CTAs must not be links");
+      const auditBtns = await page.locator("button", { hasText: /^Request a Free GEO Audit$/ }).evaluateAll((b) => b.map((x) => x.getAttribute("aria-haspopup")));
+      assert.ok(auditBtns.every((h) => h === "dialog"), `audit buttons ${auditBtns}`);
       const text = await page.locator("body").innerText();
       for (const b of banned) assert.ok(!text.includes(b), `banned label "${b}"`);
       const ext = await page.locator('a[target="_blank"]').evaluateAll((a) => a.map((x) => x.getAttribute("rel")));
@@ -106,9 +108,9 @@ async function check(name, fn) {
     await page.goto(BASE + "/contact?intent=audit", { waitUntil: "networkidle" });
     const main = page.locator("main");
     const call = main.getByRole("link", { name: "Book a Free Call" });
-    const audit = main.getByRole("link", { name: "Request a Free GEO Audit" });
+    const audit = main.getByRole("button", { name: "Request a Free GEO Audit" });
     assert.equal(await call.getAttribute("target"), "_blank");
-    assert.equal(await audit.getAttribute("target"), "_blank");
+    assert.equal(await audit.getAttribute("aria-haspopup"), "dialog");
     assert.equal(await main.getByRole("radio").count(), 0, "no radio selector");
     const order = await main.evaluate((m) => {
       const t = m.innerText;
@@ -118,6 +120,39 @@ async function check(name, fn) {
     assert.ok(!(await main.innerText()).includes("Online booking is currently being set up."));
     assert.equal(await page.locator("iframe").count(), 0);
     assert.equal(await page.locator("form").count(), 0, "no fake forms on contact page");
+  });
+
+  await check("GEO audit modal: opens in place, traps focus, closes and keeps the form", async () => {
+    await page.goto(BASE + "/pricing", { waitUntil: "networkidle" });
+    assert.equal(await page.locator("dialog iframe").count(), 0, "form must not load before opening");
+    const url = page.url();
+    const btn = page.locator("main button", { hasText: "Request a Free GEO Audit" }).first();
+    const dlg = page.locator("dialog#geo-audit-modal");
+    await btn.click();
+    await dlg.waitFor({ state: "visible" });
+    assert.ok(await dlg.evaluate((d) => d.matches(":modal")));
+    assert.equal(await dlg.getAttribute("aria-labelledby"), "geo-audit-modal-title");
+    assert.equal(await page.locator("dialog iframe").getAttribute("src"), "https://rigorous-pair-a1c.notion.site/ebd/42fc6ec935b780b28657c6526440b764");
+    assert.equal(page.url(), url);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), "hidden");
+    assert.equal(await page.evaluate(() => document.activeElement.getAttribute("aria-label")), "Close");
+    const box = await dlg.boundingBox();
+    assert.ok(box.width <= 800 && box.height <= 0.9 * 900 + 1, `size ${box.width}x${box.height}`);
+    await page.evaluate(() => (document.querySelector("dialog iframe").dataset.mark = "1"));
+    await page.keyboard.press("Escape");
+    assert.equal(await dlg.evaluate((d) => d.open), false, "Escape closes");
+    assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), "visible");
+    assert.equal(await page.evaluate(() => document.activeElement.textContent), "Request a Free GEO Audit");
+    await btn.click();
+    assert.equal(await page.locator("dialog iframe").getAttribute("data-mark"), "1", "iframe kept between openings");
+    await page.mouse.click(10, 450);
+    assert.equal(await dlg.evaluate((d) => d.open), false, "click outside closes");
+    await page.setViewportSize({ width: 375, height: 812 });
+    await btn.click();
+    const m = await dlg.boundingBox();
+    assert.ok(m.width === 375 && m.height === 812, `mobile ${m.width}x${m.height}`);
+    await page.locator(".modal-close").click();
+    await page.setViewportSize({ width: 1280, height: 900 });
   });
 
   await check("services page shows no prices", async () => {

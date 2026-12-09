@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import RevealObserver from "@/components/layout/RevealObserver";
+import GeoAuditModal from "@/components/conversion/GeoAuditModal";
 import HomePage from "@/app/page";
 import AboutPage from "@/app/about/page";
 import ServicesPage from "@/app/services/page";
@@ -44,6 +45,7 @@ function App() {
       </main>
       <Footer />
       <RevealObserver />
+      <GeoAuditModal />
     </>
   );
 }

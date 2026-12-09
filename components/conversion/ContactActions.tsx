@@ -1,6 +1,7 @@
 import FormEmbed from "./FormEmbed";
 import { ctaLabels, embedUrl, formEmbedMinHeight, isExternal, conversionConfig, type Intent } from "@/lib/conversion";
 import Button from "@/components/ui/Button";
+import GeoAuditButton from "./GeoAuditButton";
 import { people } from "@/lib/site";
 
 const panels: { intent: Intent; body: string }[] = [
@@ -19,6 +20,8 @@ const directUrl = (intent: Intent) =>
 
 /**
  * Where each contact button leads, in order of preference:
+ * ("Request a Free GEO Audit" always opens the site-wide GEO audit modal when its
+ * embed URL is set; the rules below then apply to "Book a Free Call" only.)
  * 1. an embedded form (…EmbedUrl), shown further down this page;
  * 2. an external form or booking page (…Url), opened in a new tab;
  * 3. nothing configured yet: the button jumps to the LinkedIn profiles below.
@@ -33,7 +36,7 @@ function destination(intent: Intent): { href: string; embed?: string } {
 
 export default function ContactActions() {
   const targets = { call: destination("call"), audit: destination("audit") };
-  const configured = panels.some((p) => targets[p.intent].href !== "#people");
+  const configured = targets.call.href !== "#people" || Boolean(embedUrl("audit"));
 
   return (
     <div>
@@ -45,14 +48,18 @@ export default function ContactActions() {
             <li key={p.intent} className="card flex flex-col p-6 sm:p-7">
               <p className="t-body text-fg-2">{p.body}</p>
               <div className="mt-auto pt-6">
-                <Button
-                  href={t.href}
-                  variant={p.intent === "call" ? "primary" : "secondary"}
-                  icon={p.intent === "call"}
-                  className="w-full xs:w-auto"
-                >
-                  {label}
-                </Button>
+                {p.intent === "audit" ? (
+                  <GeoAuditButton className="w-full xs:w-auto" />
+                ) : (
+                  <Button
+                    href={t.href}
+                    variant={p.intent === "call" ? "primary" : "secondary"}
+                    icon={p.intent === "call"}
+                    className="w-full xs:w-auto"
+                  >
+                    {label}
+                  </Button>
+                )}
               </div>
             </li>
           );
@@ -71,7 +78,7 @@ export default function ContactActions() {
 
       {panels.map((p) => {
         const t = targets[p.intent];
-        return t.embed ? (
+        return t.embed && p.intent === "call" ? (
           <div key={p.intent} id={`form-${p.intent}`} className="mt-10 scroll-mt-24">
             <FormEmbed
               src={t.embed}
