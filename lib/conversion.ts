@@ -8,8 +8,8 @@
  *   /contact underneath the matching panel (rendered in a responsive iframe).
  */
 export const conversionConfig = {
-  bookCallUrl: "",
-  geoAuditUrl: "",
+  bookCallUrl: "https://calendly.com/umay-alephic/60min",
+  geoAuditUrl: "https://rigorous-pair-a1c.notion.site/42fc6ec935b780b28657c6526440b764?pvs=105",
   bookCallEmbedUrl: "",
   geoAuditEmbedUrl: "",
 };

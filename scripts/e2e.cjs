@@ -41,13 +41,14 @@ async function check(name, fn) {
       assert.equal(await page.locator("h1").count(), 1);
       const current = await page.locator('header nav[aria-label="Primary"] >> [aria-current="page"]').first().getAttribute("href");
       assert.equal(current, path);
-      const callHrefs = await page.locator("a", { hasText: /^Book a Free Call$/ }).evaluateAll((a) => a.map((x) => x.getAttribute("href")));
-      assert.ok(callHrefs.length > 0);
-      const okCall = (h) => h === "/contact?intent=call" || (path === "/contact" && h === "#people");
-      assert.ok(callHrefs.every(okCall), `call hrefs ${callHrefs}`);
-      const auditHrefs = await page.locator("a", { hasText: /^Request a Free GEO Audit$/ }).evaluateAll((a) => a.map((x) => x.getAttribute("href")));
-      const okAudit = (h) => h === "/contact?intent=audit" || (path === "/contact" && h === "#people");
-      assert.ok(auditHrefs.every(okAudit), `audit hrefs ${auditHrefs}`);
+      const CALL = "https://calendly.com/umay-alephic/60min";
+      const AUDIT = "https://rigorous-pair-a1c.notion.site/42fc6ec935b780b28657c6526440b764?pvs=105";
+      for (const [label, url] of [["Book a Free Call", CALL], ["Request a Free GEO Audit", AUDIT]]) {
+        const links = await page.locator("a", { hasText: new RegExp(`^${label}$`) }).evaluateAll((a) =>
+          a.map((x) => [x.getAttribute("href"), x.getAttribute("target")]));
+        if (label === "Book a Free Call") assert.ok(links.length > 0);
+        assert.ok(links.every(([h, t]) => h === url && t === "_blank"), `${label} links ${JSON.stringify(links)}`);
+      }
       const text = await page.locator("body").innerText();
       for (const b of banned) assert.ok(!text.includes(b), `banned label "${b}"`);
       const ext = await page.locator('a[target="_blank"]').evaluateAll((a) => a.map((x) => x.getAttribute("rel")));
@@ -101,29 +102,22 @@ async function check(name, fn) {
     assert.equal(await ai.inputValue(), "41");
   });
 
-  await check("contact page: CTA buttons first, then questions copy and LinkedIn profiles", async () => {
+  await check("contact page: CTA buttons first (opening in a new tab), then questions copy and LinkedIn profiles", async () => {
     await page.goto(BASE + "/contact?intent=audit", { waitUntil: "networkidle" });
     const main = page.locator("main");
     const call = main.getByRole("link", { name: "Book a Free Call" });
     const audit = main.getByRole("link", { name: "Request a Free GEO Audit" });
-    assert.equal(await call.getAttribute("href"), "#people");
-    assert.equal(await audit.getAttribute("href"), "#people");
+    assert.equal(await call.getAttribute("target"), "_blank");
+    assert.equal(await audit.getAttribute("target"), "_blank");
     assert.equal(await main.getByRole("radio").count(), 0, "no radio selector");
     const order = await main.evaluate((m) => {
       const t = m.innerText;
       return [t.indexOf("Request a Free GEO Audit"), t.indexOf("Have questions?"), t.indexOf("Umay Zeynep Polat")];
     });
     assert.ok(order[0] < order[1] && order[1] < order[2], `order ${order}`);
-    assert.ok((await main.innerText()).includes("Online booking is currently being set up."));
+    assert.ok(!(await main.innerText()).includes("Online booking is currently being set up."));
     assert.equal(await page.locator("iframe").count(), 0);
     assert.equal(await page.locator("form").count(), 0, "no fake forms on contact page");
-    await call.click();
-    await page.waitForTimeout(900);
-    const inView = await page.locator("#people h1").evaluate((el) => {
-      const r = el.getBoundingClientRect();
-      return r.top >= 0 && r.bottom <= innerHeight;
-    });
-    assert.ok(inView && (await page.evaluate(() => scrollY)) > 0, "jumped to the LinkedIn section");
   });
 
   await check("services page shows no prices", async () => {
