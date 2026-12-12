@@ -23,6 +23,7 @@ const eslintConfig = [
       "build/**",
       "preview-dist/**",
       "next-env.d.ts",
+      "foresight/**",
     ],
   },
 ];
