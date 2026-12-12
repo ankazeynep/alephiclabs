@@ -9,7 +9,7 @@ export default function TabsLayout() {
   const hasData = useApp((s) => !!s.data);
   if (!hasData) return <Redirect href="/onboarding" />;
   return (
-    <Tabs tabBar={(p) => <TabBar {...(p as any)} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } } as any}>
+    <Tabs tabBar={(p) => <TabBar {...p} />} screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: colors.bg } }}>
       <Tabs.Screen name="index" />
       <Tabs.Screen name="activity" />
       <Tabs.Screen name="forecast" />

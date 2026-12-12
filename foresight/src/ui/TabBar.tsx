@@ -1,6 +1,7 @@
 import React from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { BlurView } from 'expo-blur';
+import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../theme/tokens';
@@ -19,7 +20,7 @@ const TABS: Record<string, { label: string; icon: React.ComponentProps<typeof Fe
 };
 
 /** Persistent bottom navigation. The Simulator, the core differentiator, gets a subtle accent ring. */
-export function TabBar({ state, navigation }: { state: { index: number; routes: { key: string; name: string }[] }; navigation: any }) {
+export function TabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const reduce = useApp((s) => s.data?.prefs.reduceTransparency ?? false);
   const blur = Platform.OS === 'ios' && !reduce;
@@ -42,10 +43,10 @@ export function TabBar({ state, navigation }: { state: { index: number; routes: 
               accessibilityState={{ selected: focused }}
               accessibilityLabel={cfg.label}
               onPress={() => {
-                const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+                const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 if (!focused && !event.defaultPrevented) {
                   haptic('selection');
-                  navigation.navigate(route.name);
+                  navigateToTab(route.key);
                 }
               }}
               style={styles.item}
