@@ -104,18 +104,30 @@ export function actualVsForecast(data: FinanceData, today: ISODate): PeriodCompa
     const fm = snap.months.find((m) => m.period === period)!;
     const act = periodActuals(data, period);
     const complete = end < today;
-    const closingActual = complete ? liquidBalanceOn(end, data) : liquidBalanceOn(today, data);
+    const closingActual = complete ? liquidBalanceOn(end, data) : 0;
     const rows = [
       row('Income', fm.income, act.income, 'higher'),
       row('Spending', fm.expenses, act.spending, 'lower'),
       row('Debt payments', fm.debt, act.debtPayments, 'lower'),
       row('Savings', fm.savings, act.savings + act.investments, 'higher'),
-      row(complete ? 'Closing cash' : 'Cash today', complete ? fm.closing : fm.closing, closingActual, 'higher'),
     ];
-    const cats = new Set([...Object.keys(fm.byCategory), ...Object.keys(act.byCategory)]);
+    // Closing cash is only comparable once the period has ended.
+    if (complete) rows.push(row('Closing cash', fm.closing, closingActual, 'higher'));
+    // Everyday spending is forecast as two lump sums, so actual spending in a category the
+    // forecast did not plan explicitly is compared against the matching everyday bucket.
+    const actualByKey: Record<string, Minor> = {};
+    for (const [c, v] of Object.entries(act.byCategory)) {
+      let key = c;
+      if (fm.byCategory[c] === undefined) {
+        const essential = data.categories.find((x) => x.id === c)?.essential ?? false;
+        key = essential ? 'everyday_essential' : 'everyday_discretionary';
+      }
+      actualByKey[key] = (actualByKey[key] ?? 0) + v;
+    }
+    const cats = new Set([...Object.keys(fm.byCategory), ...Object.keys(actualByKey)]);
     const categories = [...cats]
       .filter((c) => c !== 'debt')
-      .map((c) => ({ categoryId: c, forecast: fm.byCategory[c] ?? 0, actual: act.byCategory[c] ?? 0, variance: (act.byCategory[c] ?? 0) - (fm.byCategory[c] ?? 0) }))
+      .map((c) => ({ categoryId: c, forecast: fm.byCategory[c] ?? 0, actual: actualByKey[c] ?? 0, variance: (actualByKey[c] ?? 0) - (fm.byCategory[c] ?? 0) }))
       .sort((a, b) => Math.abs(b.variance) - Math.abs(a.variance));
     const purchases = (snap.plannedPurchases ?? [])
       .filter((p) => p.date >= start && p.date <= end)

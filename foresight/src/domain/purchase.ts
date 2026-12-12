@@ -585,11 +585,9 @@ export function maxAffordable(data: FinanceData, template: PurchaseInput, target
   }
   const rules = opts.rules ?? data.prefs.affordability ?? DEFAULT_AFFORDABILITY;
   const unit = 100;
-  const evalAt = (price: Minor) => evaluatePurchase(data, { ...test, price, scheduleOverrides: null }, { ...opts, rules, cache, fast: target !== 'stretch' ? false : true }).verdict;
   // Use the same horizon for every probe.
   const end = evaluationHorizon(test, buildPurchasePlan({ ...test, price: 1_000_000 }), opts.today, rules);
   const evalFixed = (price: Minor) => evaluatePurchase(data, { ...test, price, scheduleOverrides: null }, { ...opts, rules, cache, horizonEnd: end }).verdict;
-  void evalAt;
   const baseline = baseRun(data, opts.today, end, opts.mode ?? data.prefs.forecastMode, cache).result;
   const inflows = baseline.metrics.totalIn;
   const pos = cashPosition(data);

@@ -76,6 +76,8 @@ export function categoryOptions(data: FinanceData, opts: { includeIncome?: boole
 }
 
 export function categoryName(data: FinanceData, id?: string | null): string {
+  if (id === 'everyday_essential') return 'Other everyday essentials';
+  if (id === 'everyday_discretionary') return 'Other everyday extras';
   return data.categories.find((c) => c.id === id)?.name ?? 'Uncategorized';
 }
 

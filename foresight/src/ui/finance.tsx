@@ -138,7 +138,8 @@ export function MarkPaidSheet({ item, onClose }: { item: UpcomingItem | null; on
   if (item && item.key !== key) {
     setKey(item.key);
     setAmount(item.amount);
-    setDate(item.date < today ? today : today);
+    // A payment is recorded as made today, whether the item was due earlier or later.
+    setDate(today);
     setAccountId(item.accountId);
   }
   if (!item) return null;

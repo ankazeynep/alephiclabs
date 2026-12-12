@@ -26,3 +26,28 @@ export const MODE_HINTS = {
   base: 'Confirmed and expected income.',
   optimistic: 'All income, including uncertain.',
 } as const;
+
+export const DEBT_LABELS = {
+  credit_card: 'Credit card',
+  personal_loan: 'Personal loan',
+  student_loan: 'Student loan',
+  vehicle_loan: 'Vehicle loan',
+  mortgage: 'Mortgage',
+  bnpl: 'Buy now, pay later',
+  installment: 'Installment plan',
+  informal: 'Informal loan',
+  other: 'Other',
+} as const;
+
+export const ASSET_LABELS = {
+  cash: 'Cash',
+  savings: 'Savings',
+  stocks: 'Stocks',
+  etfs: 'ETFs',
+  bonds: 'Bonds',
+  retirement: 'Retirement',
+  crypto: 'Crypto',
+  real_estate: 'Real estate',
+  vehicle: 'Vehicle',
+  other: 'Other',
+} as const;

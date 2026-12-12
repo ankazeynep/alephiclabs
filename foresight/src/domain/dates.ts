@@ -157,7 +157,7 @@ export function formatShortDate(date: ISODate, style: DateFormatStyle = 'MDY'): 
 
 export function monthLabel(key: PeriodKey, long = false): string {
   const [y, m] = key.split('-').map(Number);
-  return long ? `${MONTHS_LONG[m - 1]} ${y}` : `${MONTHS_SHORT[m - 1]} ${String(y).slice(2)}`;
+  return long ? `${MONTHS_LONG[m - 1]} ${y}` : `${MONTHS_SHORT[m - 1]} ${y}`;
 }
 
 export function monthName(m: number, long = false): string {

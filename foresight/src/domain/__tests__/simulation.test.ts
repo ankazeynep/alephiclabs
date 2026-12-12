@@ -217,6 +217,16 @@ describe('demo profile', () => {
     const avf = actualVsForecast(d, today);
     expect(avf.length).toBeGreaterThanOrEqual(3);
     expect(avf[1].rows[0].forecast).toBeGreaterThan(0);
+    // unplanned categories roll into the everyday buckets instead of showing as separate rows
+    for (const p of avf) {
+      const ids = p.categories.map((c) => c.categoryId);
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const c of p.categories) {
+        const known = c.categoryId.startsWith('everyday_') || c.categoryId === 'other' || d.categories.some((x) => x.id === c.categoryId);
+        expect(known).toBe(true);
+        if (c.actual !== 0 && !c.categoryId.startsWith('everyday_')) expect(c.forecast !== 0 || c.categoryId === 'other').toBe(true);
+      }
+    }
     expect(cashPosition(d).available).toBeGreaterThan(0);
   });
   it('is regenerated relative to any date', () => {

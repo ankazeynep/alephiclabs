@@ -2,7 +2,7 @@ import { accountBalances, cashPosition, isLiquidAccount } from './balances';
 import { addDays, addMonths, diffDays, ISODate, PeriodKey, periodOf, periodRange } from './dates';
 import { settledOccurrences } from './debts';
 import { buildEvents, ForecastEvent, incomeAmountOn, overdueSince } from './forecast';
-import { Minor, roundMinor } from './money';
+import { formatMoney, Minor, roundMinor } from './money';
 import { monthlyEquivalent, nextOccurrence, occurrences } from './schedule';
 import type { BudgetPlan, Category, FinanceData, SavingsGoal, Transaction } from './types';
 import { monthlyEssentialSpending } from './purchase';
@@ -79,7 +79,8 @@ export function emergencyFund(data: FinanceData): EmergencyFundStatus {
   const t = data.prefs.emergencyTarget;
   const target = t.mode === 'amount' ? t.amount : roundMinor(essentialMonthly * t.months);
   const basis: string[] = [];
-  basis.push(`Essential spending is about ${Math.round(essentialMonthly / 100)} per month: essential bills, debt payments and your everyday essentials estimate.`);
+  basis.push(`Essential spending is about ${formatMoney(essentialMonthly, { currency: data.prefs.currency, style: data.prefs.numberFormat, cents: false })} per month: essential bills, debt payments and your everyday essentials estimate.`);
+  basis.push(goal ? `Coverage uses the money allocated to “${goal.name}”.` : 'Coverage uses money set aside as emergency funds.');
   return {
     current,
     essentialMonthly,

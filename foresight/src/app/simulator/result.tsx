@@ -151,7 +151,7 @@ export default function SimulationResult() {
           <View style={{ flexDirection: 'row', marginTop: space.lg, gap: space.md }}>
             <Metric label="Available today" value={fmt.money(r.availableNow)} />
             <Metric label="Right after" value={fmt.money(r.availableNow + r.immediateImpact)} color={r.availableNow + r.immediateImpact < 0 ? colors.negative : colors.text} />
-            <Metric label="Lowest point" value={fmt.money(pf.availableMin)} sub={fmt.short(pf.availableMinDate)} color={pf.availableMin < 0 ? colors.warning : colors.text} />
+            <Metric label="Lowest available" value={fmt.money(pf.availableMin)} sub={fmt.short(pf.availableMinDate)} color={pf.availableMin < 0 ? colors.warning : colors.text} />
           </View>
         ) : null}
         <View style={{ flexDirection: 'row', gap: 6, marginTop: space.lg, flexWrap: 'wrap' }}>
