@@ -1,11 +1,11 @@
 import { accountBalances, cashPosition, debtBalance } from './balances';
 import { addDays, addMonths, diffDays, ISODate } from './dates';
 import { projectDebtFromToday } from './debts';
-import { buildEvents, ForecastEvent, ForecastMode, ForecastResult, overdueSince, runForecast } from './forecast';
+import { buildEvents, ForecastEvent, ForecastResult, overdueSince, runForecast } from './forecast';
 import { Minor, roundMinor } from './money';
 import { buildPurchasePlan, monthlyEssentialSpending, purchaseEvents } from './purchase';
 import { occurrences } from './schedule';
-import type { FinanceData, IncomeSource, Scenario, ScenarioCase, ScenarioChange } from './types';
+import type { FinanceData, ForecastMode, IncomeSource, Scenario, ScenarioCase, ScenarioChange } from './types';
 import { newId } from './ids';
 
 export function caseMode(c: ScenarioCase, custom?: ForecastMode): ForecastMode {

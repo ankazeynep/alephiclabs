@@ -354,7 +354,7 @@ export function generateAlerts(data: FinanceData, today: ISODate, fc?: ForecastR
     alerts.push({ key: `due:${i.key}`, severity: 'info', title: `${i.label} due ${i.date === today ? 'today' : fd(i.date)}`, body: `${fmtC(i.amount)}${i.estimate ? ' (estimated)' : ''}.`, date: i.date, route: '/', dismissible: true, basis: 'Recurring schedule.', category: 'bills' });
   }
   const renewals = items.filter((i) => i.kind === 'subscription' && i.date <= addDays(today, 7));
-  if (renewals.length) alerts.push({ key: `renew:${renewals[0].key}`, severity: 'info', title: `${renewals.length} subscription renewal${renewals.length > 1 ? 's' : ''} this week`, body: renewals.map((r) => `${r.label} ${fmtC(r.amount)}`).join(' · '), route: '/subscriptions', dismissible: true, basis: 'Subscription schedules.', category: 'bills' });
+  if (renewals.length) alerts.push({ key: `renew:${renewals[0].key}`, severity: 'info', title: `${renewals.length} subscription renewal${renewals.length > 1 ? 's' : ''} this week`, body: renewals.map((r) => `${r.label} ${fmtC(r.amount)}`).join(' · '), route: '/recurring?kind=subscription', dismissible: true, basis: 'Subscription schedules.', category: 'bills' });
 
   // Large upcoming expense
   const monthlyIncome = monthlyIncomeEstimate(data, 'expected');
@@ -387,27 +387,27 @@ export function generateAlerts(data: FinanceData, today: ISODate, fc?: ForecastR
   const br = budgetReport(data, period, today);
   const budgetLines = [br.overall, ...br.categories].filter((l): l is NonNullable<typeof l> => !!l && l.status !== 'ok').slice(0, 3);
   for (const l of budgetLines) {
-    if (l.status === 'over') alerts.push({ key: `budget_over:${period}:${l.key}`, severity: 'warning', title: `${l.label} budget exceeded`, body: `${fmt(l.spent)} spent of ${fmt(l.budget)}.`, route: '/plan/budgets', dismissible: true, basis: 'Completed transactions this period vs. your budget.', category: 'budget' });
-    else if (l.status === 'projected_over') alerts.push({ key: `budget_proj:${period}:${l.key}`, severity: 'attention', title: `${l.label} on pace to go over`, body: `Projected ${fmt(l.projected ?? 0)} against a ${fmt(l.budget)} budget.`, route: '/plan/budgets', dismissible: true, basis: 'Spending so far, scheduled bills, and the current pace for the rest of the period.', category: 'budget' });
-    else if (l.status === 'approaching') alerts.push({ key: `budget_near:${period}:${l.key}`, severity: 'info', title: `${l.label} budget ${formatPercent(l.ratio)} used`, body: `${fmt(l.remaining)} left this period.`, route: '/plan/budgets', dismissible: true, basis: 'Completed transactions this period.', category: 'budget' });
+    if (l.status === 'over') alerts.push({ key: `budget_over:${period}:${l.key}`, severity: 'warning', title: `${l.label} budget exceeded`, body: `${fmt(l.spent)} spent of ${fmt(l.budget)}.`, route: '/budgets', dismissible: true, basis: 'Completed transactions this period vs. your budget.', category: 'budget' });
+    else if (l.status === 'projected_over') alerts.push({ key: `budget_proj:${period}:${l.key}`, severity: 'attention', title: `${l.label} on pace to go over`, body: `Projected ${fmt(l.projected ?? 0)} against a ${fmt(l.budget)} budget.`, route: '/budgets', dismissible: true, basis: 'Spending so far, scheduled bills, and the current pace for the rest of the period.', category: 'budget' });
+    else if (l.status === 'approaching') alerts.push({ key: `budget_near:${period}:${l.key}`, severity: 'info', title: `${l.label} budget ${formatPercent(l.ratio)} used`, body: `${fmt(l.remaining)} left this period.`, route: '/budgets', dismissible: true, basis: 'Completed transactions this period.', category: 'budget' });
   }
 
   // Goals
   for (const g of data.goals.filter((x) => !x.archived)) {
     const p = goalProgress(g, today);
-    if (p.status === 'behind') alerts.push({ key: `goal_behind:${g.id}`, severity: 'attention', title: `${g.name} is behind schedule`, body: p.requiredMonthly ? `Reaching it by ${fd(g.targetDate!)} needs about ${fmt(p.requiredMonthly)} a month; you plan ${fmt(p.monthlyContribution)}.` : 'Contributions will not reach the target in time.', route: `/plan/goals/${g.id}`, dismissible: true, basis: 'Planned contributions vs. target date.', category: 'goals' });
-    if (p.status === 'complete') alerts.push({ key: `goal_done:${g.id}`, severity: 'positive', title: `${g.name} is fully funded`, body: `${fmt(g.target)} set aside.`, route: `/plan/goals/${g.id}`, dismissible: true, basis: 'Goal allocation.', category: 'goals' });
+    if (p.status === 'behind') alerts.push({ key: `goal_behind:${g.id}`, severity: 'attention', title: `${g.name} is behind schedule`, body: p.requiredMonthly ? `Reaching it by ${fd(g.targetDate!)} needs about ${fmt(p.requiredMonthly)} a month; you plan ${fmt(p.monthlyContribution)}.` : 'Contributions will not reach the target in time.', route: `/goals/${g.id}`, dismissible: true, basis: 'Planned contributions vs. target date.', category: 'goals' });
+    if (p.status === 'complete') alerts.push({ key: `goal_done:${g.id}`, severity: 'positive', title: `${g.name} is fully funded`, body: `${fmt(g.target)} set aside.`, route: `/goals/${g.id}`, dismissible: true, basis: 'Goal allocation.', category: 'goals' });
   }
   const over = overAllocations(data.goals, data.accounts, balances);
   for (const o of over) {
     const acc = data.accounts.find((a) => a.id === o.accountId);
-    alerts.push({ key: `overalloc:${o.accountId}`, severity: 'warning', title: 'Goals allocate more than the account holds', body: `Goals in ${acc?.name ?? 'an account'} claim ${fmt(o.allocated)}, but it holds ${fmt(o.balance)}. The same money cannot fund two goals.`, route: '/plan/goals', dismissible: false, basis: 'Goal allocations vs. account balance.', category: 'goals' });
+    alerts.push({ key: `overalloc:${o.accountId}`, severity: 'warning', title: 'Goals allocate more than the account holds', body: `Goals in ${acc?.name ?? 'an account'} claim ${fmt(o.allocated)}, but it holds ${fmt(o.balance)}. The same money cannot fund two goals.`, route: '/goals', dismissible: false, basis: 'Goal allocations vs. account balance.', category: 'goals' });
   }
 
   // Emergency fund
   const ef = emergencyFund(data);
   if (ef.coverageMonths != null && ef.essentialMonthly > 0) {
-    alerts.push({ key: 'ef_coverage', severity: ef.current >= ef.target ? 'positive' : 'info', title: `Emergency savings cover about ${ef.coverageMonths} months of essentials`, body: ef.current >= ef.target ? 'You have reached your emergency-fund target.' : `${fmt(ef.remaining)} to go to reach your target of ${fmt(ef.target)}.`, route: '/plan/emergency', dismissible: true, basis: 'Emergency fund ÷ essential bills, debt payments and essential everyday spending.', category: 'goals' });
+    alerts.push({ key: 'ef_coverage', severity: ef.current >= ef.target ? 'positive' : 'info', title: `Emergency savings cover about ${ef.coverageMonths} months of essentials`, body: ef.current >= ef.target ? 'You have reached your emergency-fund target.' : `${fmt(ef.remaining)} to go to reach your target of ${fmt(ef.target)}.`, route: '/emergency', dismissible: true, basis: 'Emergency fund ÷ essential bills, debt payments and essential everyday spending.', category: 'goals' });
   }
 
   // Missing income
@@ -426,7 +426,7 @@ export function generateAlerts(data: FinanceData, today: ISODate, fc?: ForecastR
       const a = f.months[i - 1];
       const b = f.months[i];
       if (monthlyIncome > 0 && a.net - b.net > monthlyIncome * 0.4 && b.net < 0) {
-        alerts.push({ key: `cf_drop:${b.period}`, severity: 'attention', title: `Cash flow drops sharply in ${monthLabel(b.period, true)}`, body: `Net cash flow falls from ${fmt(a.net)} to ${fmt(b.net)}. Check large or annual payments that month.`, route: `/forecast/month/${b.period}`, dismissible: true, basis: 'Monthly forecast.', category: 'cash' });
+        alerts.push({ key: `cf_drop:${b.period}`, severity: 'attention', title: `Cash flow drops sharply in ${monthLabel(b.period, true)}`, body: `Net cash flow falls from ${fmt(a.net)} to ${fmt(b.net)}. Check large or annual payments that month.`, route: `/forecast/month?period=${b.period}`, dismissible: true, basis: 'Monthly forecast.', category: 'cash' });
         break;
       }
     }

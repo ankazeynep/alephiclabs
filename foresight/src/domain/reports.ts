@@ -130,8 +130,16 @@ export function actualVsForecast(data: FinanceData, today: ISODate): PeriodCompa
   return out;
 }
 
-export function netWorthHistory(data: FinanceData, today: ISODate): { date: ISODate; netWorth: Minor; assets: Minor; liabilities: Minor; current?: boolean }[] {
-  const list = data.netWorthSnapshots
+export interface NetWorthPoint {
+  date: ISODate;
+  netWorth: Minor;
+  assets: Minor;
+  liabilities: Minor;
+  current?: boolean;
+}
+
+export function netWorthHistory(data: FinanceData, today: ISODate): NetWorthPoint[] {
+  const list: NetWorthPoint[] = data.netWorthSnapshots
     .slice()
     .sort((a, b) => (a.date < b.date ? -1 : 1))
     .filter((s) => s.date.slice(0, 7) !== today.slice(0, 7))

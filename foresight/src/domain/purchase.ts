@@ -1,9 +1,9 @@
 import { accountBalances, cashPosition, isLiquidAccount } from './balances';
 import { addDays, addMonths, diffDays, formatDate, ISODate, maxDate, minDate, monthKey } from './dates';
-import { buildEvents, ForecastEvent, ForecastMode, ForecastResult, runForecast } from './forecast';
+import { buildEvents, ForecastEvent, ForecastResult, runForecast } from './forecast';
 import { formatMoney, Minor, roundMinor, splitEvenly } from './money';
 import { monthlyEquivalent, occurrences, Schedule } from './schedule';
-import type { AffordabilityRules, FinanceData, InstallmentFrequency, PurchaseInput } from './types';
+import type { AffordabilityRules, FinanceData, ForecastMode, InstallmentFrequency, PurchaseInput } from './types';
 import { DEFAULT_AFFORDABILITY } from './defaults';
 
 // ─── Payment schedule ───────────────────────────────────────────────────────
