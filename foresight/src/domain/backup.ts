@@ -1,7 +1,6 @@
-import { isValidDate } from './dates';
+import { formatDate, isValidDate } from './dates';
 import { SCHEMA_VERSION, DEFAULT_CATEGORIES, defaultPreferences } from './defaults';
 import type { ForecastResult } from './forecast';
-import { formatDate } from './dates';
 import { COLLECTIONS, FinanceData, Workspace } from './types';
 
 export const BACKUP_FORMAT = 'foresight-backup';

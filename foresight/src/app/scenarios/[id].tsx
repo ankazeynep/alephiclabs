@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '../../ui/Screen';
 import { Button, Card, Divider, IconButton, KeyValue, ListRow, Note, Section, Segmented, Txt } from '../../ui/core';
-import { NumberField, SelectField, TextField } from '../../ui/fields';
+import { SelectField, TextField } from '../../ui/fields';
 import { ChangeEditor, CHANGE_KINDS, blankChange } from '../../ui/ChangeEditor';
 import { Sheet } from '../../ui/Sheet';
 import { Legend, LineChart } from '../../charts';

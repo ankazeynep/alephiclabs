@@ -19,14 +19,14 @@ export default function Strategies() {
   const simId = useDraft((s) => s.simulationId);
   const saved = all.simulations.find((s) => s.id === simId);
   const data = dataExcludingSimulation(all, saved?.committedAt ? saved.id : null);
-  const [rows, setRows] = useState<StrategyRow[] | null>(null);
-
+  // Computed off the first frame so the screen appears immediately; stale results are ignored.
+  const [computed, setComputed] = useState<{ data: typeof data; input: typeof input; today: string; rows: StrategyRow[] } | null>(null);
   useEffect(() => {
     if (!input) return;
-    setRows(null);
-    const t = setTimeout(() => setRows(compareStrategies(data, input, { today })), 30);
+    const t = setTimeout(() => setComputed({ data, input, today, rows: compareStrategies(data, input, { today }) }), 30);
     return () => clearTimeout(t);
   }, [data, input, today]);
+  const rows = computed && computed.data === data && computed.input === input && computed.today === today ? computed.rows : null;
 
   if (!input) return null;
   return (

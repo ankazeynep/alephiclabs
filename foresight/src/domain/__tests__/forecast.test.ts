@@ -220,3 +220,19 @@ describe('dates are honoured exactly', () => {
     expect(f.events.find((e) => e.source.type === 'transaction')!.date).toBe('2027-03-13');
   });
 });
+
+describe('balance freshness', () => {
+  it('flags cash accounts with no activity for over 30 days, and clears once something is recorded', async () => {
+    const { staleAccounts, generateAlerts } = await import('../health');
+    const old = addDays(TODAY, -45);
+    const stamp = `${old}T00:00:00.000Z`;
+    const d = data({ accounts: [account('chk', 100000, { openingDate: old, openingSetAt: stamp }), account('card', -5000, { type: 'credit_card', openingDate: old, openingSetAt: stamp })] });
+    expect(staleAccounts(d, TODAY).map((a) => a.id)).toEqual(['chk']);
+    expect(generateAlerts(d, TODAY).some((a) => a.title === 'Check your balances')).toBe(true);
+    const fresh = { ...d, transactions: [txn({ type: 'expense', amount: 1000, date: addDays(TODAY, -3), accountId: 'chk' })] };
+    expect(staleAccounts(fresh, TODAY)).toHaveLength(0);
+    // a future scheduled item does not count as activity
+    const scheduled = { ...d, transactions: [txn({ type: 'expense', amount: 1000, date: addDays(TODAY, 3), accountId: 'chk', status: 'scheduled' })] };
+    expect(staleAccounts(scheduled, TODAY)).toHaveLength(1);
+  });
+});

@@ -3,7 +3,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Screen } from '../../ui/Screen';
 import { Badge, Button, Card, Divider, Glass, Icon, KeyValue, Note, Section, Segmented, Txt } from '../../ui/core';
-import { VerdictBadge, VERDICT_STYLE } from '../../ui/finance';
+import { VERDICT_STYLE } from '../../ui/finance';
 import { Legend, LineChart } from '../../charts';
 import { colors, gradients, space } from '../../theme/tokens';
 import { useApp, useData } from '../../state/store';
@@ -35,9 +35,10 @@ export default function SimulationResult() {
   const [maxRes, setMaxRes] = useState<MaxAffordableResult | null>(null);
   const [earliest, setEarliest] = useState<EarliestDateResult | null>(null);
   const [busy, setBusy] = useState<'max' | 'earliest' | null>(null);
-  const cache = useRef(createCache());
+  // One baseline cache per screen; stable across renders.
+  const [cache] = useState(createCache);
 
-  const result = useMemo(() => (input ? evaluatePurchase(data, input, { today, mode, cache: cache.current }) : null), [data, input, today, mode]);
+  const result = useMemo(() => (input ? evaluatePurchase(data, input, { today, mode, cache }) : null), [data, input, today, mode, cache]);
   if (!input || !result) {
     return (
       <Screen back title="Simulation">
@@ -55,8 +56,8 @@ export default function SimulationResult() {
     setBusy(kind);
     setTimeout(() => {
       try {
-        if (kind === 'max') setMaxRes(maxAffordable(data, input, target, { today, mode, cache: cache.current }));
-        else setEarliest(earliestAffordableDate(data, input, target, { today, mode, cache: cache.current }));
+        if (kind === 'max') setMaxRes(maxAffordable(data, input, target, { today, mode, cache }));
+        else setEarliest(earliestAffordableDate(data, input, target, { today, mode, cache }));
       } finally {
         setBusy(null);
       }

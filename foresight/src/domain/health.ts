@@ -1,12 +1,11 @@
-import { accountBalances, cashPosition, debtBalance, netWorth, overAllocations } from './balances';
-import { addDays, addMonths, formatDate, ISODate } from './dates';
+import { accountBalances, cashPosition, debtBalance, isLiquidAccount, overAllocations } from './balances';
+import { addDays, addMonths, diffDays, formatDate, ISODate, monthLabel, periodOf } from './dates';
 import { forecast, ForecastResult } from './forecast';
 import { formatMoney, formatPercent, Minor } from './money';
 import { budgetReport, emergencyFund, goalProgress, missingIncome, monthlyIncomeEstimate, monthlyObligations, upcomingItems } from './planning';
 import { projectDebtFromToday } from './debts';
 import { monthlyEquivalent } from './schedule';
 import type { FinanceData } from './types';
-import { monthLabel, periodOf } from './dates';
 
 export type HealthStatus = 'strong' | 'stable' | 'attention' | 'at_risk' | 'insufficient';
 
@@ -432,10 +431,46 @@ export function generateAlerts(data: FinanceData, today: ISODate, fc?: ForecastR
     }
   }
 
+  // Balances entered by hand drift unless something is recorded against them.
+  const stale = staleAccounts(data, today);
+  if (stale.length) {
+    const names = stale.map((a) => a.name);
+    const list = names.length > 2 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : names.join(' and ');
+    alerts.push({
+      key: `stale:${periodOf(today, data.prefs.monthStartDay)}`,
+      severity: 'info',
+      title: 'Check your balances',
+      body: `Nothing has been recorded for ${list} in over ${STALE_DAYS} days. Updating the balance keeps the forecast accurate.`,
+      route: '/accounts',
+      dismissible: true,
+      basis: `Cash accounts with no completed transaction or balance update in the last ${STALE_DAYS} days.`,
+      category: 'data',
+    });
+  }
+
   const dismissed = new Set(data.dismissedAlerts.map((d) => d.id));
   return alerts
     .filter((a) => !(a.dismissible && dismissed.has(a.key)))
     .sort((a, b) => SEVERITY_ORDER.indexOf(a.severity) - SEVERITY_ORDER.indexOf(b.severity));
 }
 
-export { netWorth };
+export const STALE_DAYS = 30;
+
+/** Liquid accounts whose balance has not been confirmed by any activity for STALE_DAYS. */
+export function staleAccounts(data: FinanceData, today: ISODate) {
+  const last = new Map<string, ISODate>();
+  const touch = (id: string | undefined | null, d: ISODate) => {
+    if (id && (!last.has(id) || last.get(id)! < d)) last.set(id, d);
+  };
+  for (const t of data.transactions) {
+    if (t.status !== 'completed' || t.date > today) continue;
+    touch(t.accountId, t.date);
+    touch(t.toAccountId, t.date);
+  }
+  return data.accounts.filter((a) => {
+    if (!isLiquidAccount(a)) return false;
+    const seen = [last.get(a.id), a.openingDate, a.openingSetAt?.slice(0, 10)].filter(Boolean).sort().pop()!;
+    return diffDays(today, seen) > STALE_DAYS;
+  });
+}
+

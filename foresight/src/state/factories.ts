@@ -1,9 +1,8 @@
-import { accountDefaults } from '../domain/defaults';
+import { accountDefaults, ACCOUNT_TYPE_LABELS } from '../domain/defaults';
 import { ISODate } from '../domain/dates';
 import { newId, nowStamp } from '../domain/ids';
 import type { Account, AccountType, Asset, Debt, IncomeSource, RecurringObligation, SavingsGoal, Transaction, BudgetPlan, Scenario, FinanceData } from '../domain/types';
 import type { Option } from '../ui/fields';
-import { ACCOUNT_TYPE_LABELS } from '../domain/defaults';
 import { accountBalances, isLiquidAccount } from '../domain/balances';
 import { formatMoney } from '../domain/money';
 

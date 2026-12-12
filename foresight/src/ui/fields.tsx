@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Platform, Pressable, StyleSheet, Switch, TextInput, TextInputProps, View } from 'react-native';
 import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { Feather } from '@expo/vector-icons';
@@ -65,11 +65,12 @@ export function MoneyField({ label, hint, error, value, onChange, allowNegative,
   const info = currencyInfo(currency);
   const toText = (v: Minor | null | undefined) => (v == null ? '' : formatNumber(v / 10 ** info.minorDigits, info.minorDigits, 'comma_dot').replace(/,/g, ''));
   const [text, setText] = useState(toText(value));
-  useEffect(() => {
-    const parsed = parseMoneyInput(text, currency);
-    if (parsed !== (value ?? null)) setText(toText(value));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  // When the value changes from outside (not from typing), show it. Adjusted during render.
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    if (parseMoneyInput(text, currency) !== (value ?? null)) setText(toText(value));
+  }
   return (
     <Field label={label} hint={hint} error={error} style={style}>
       <View style={[styles.input, styles.moneyWrap, large && { minHeight: 64 }, error ? styles.inputError : null]}>
@@ -99,11 +100,12 @@ export function MoneyField({ label, hint, error, value, onChange, allowNegative,
 
 export function NumberField({ label, hint, error, value, onChange, suffix, decimals = 0, placeholder, style }: { label?: string; hint?: string; error?: string | null; value: number | null | undefined; onChange: (v: number | null) => void; suffix?: string; decimals?: number; placeholder?: string; style?: any }) {
   const [text, setText] = useState(value == null ? '' : String(value));
-  useEffect(() => {
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
     const n = text.trim() === '' ? null : Number(text.replace(',', '.'));
     if (n !== (value ?? null)) setText(value == null ? '' : String(value));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value]);
+  }
   return (
     <Field label={label} hint={hint} error={error} style={style}>
       <View style={[styles.input, styles.moneyWrap, error ? styles.inputError : null]}>

@@ -10,7 +10,6 @@ import { forecast } from './forecast';
 import { Minor, roundMinor } from './money';
 import { snapshotFromForecast } from './reports';
 import { occurrences, Schedule } from './schedule';
-import { amortize } from './purchase';
 import type {
   Account,
   Asset,
@@ -446,4 +445,3 @@ export function demoIsStale(data: FinanceData, today: ISODate): boolean {
   return addDays(data.meta.generatedOn, 3) < today;
 }
 
-export { amortize };
