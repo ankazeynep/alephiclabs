@@ -1,6 +1,7 @@
+import Link from "next/link";
 import Container from "@/components/layout/Container";
 
-const industries: { title: string; body: string; facts?: string[] }[] = [
+const industries: { title: string; body: string; facts?: string[]; href?: string }[] = [
   {
     title: "Mobile app production",
     body: "We build and operate our own AI-powered mobile apps for users in Tier 1 markets.",
@@ -8,6 +9,7 @@ const industries: { title: string; body: string; facts?: string[] }[] = [
   },
   {
     title: "Agentic AI infrastructure",
+    href: "/ai-agents",
     body: "We set up AI infrastructure that automates and optimizes company operations, for organizations ranging from small and mid-sized businesses to corporations such as Google.",
   },
   {
@@ -34,7 +36,15 @@ export default function OtherIndustries() {
           <ul className="col-span-4 border-t border-line md:col-span-6 lg:col-span-6 lg:col-start-7">
             {industries.map((x, i) => (
               <li key={x.title} className="border-b border-line py-6" data-reveal style={{ ["--i" as string]: i }}>
-                <h3 className="t-h4">{x.title}</h3>
+                <h3 className="t-h4">
+                  {x.href ? (
+                    <Link href={x.href} className="text-link">
+                      {x.title}
+                    </Link>
+                  ) : (
+                    x.title
+                  )}
+                </h3>
                 <p className="t-support mt-2.5 text-fg-2">{x.body}</p>
                 {x.facts && (
                   <ul className="mt-4 flex flex-wrap gap-y-2" aria-label={`${x.title} in numbers`}>

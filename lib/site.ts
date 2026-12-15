@@ -13,8 +13,9 @@ export const siteConfig = {
 export const navItems = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
-  { href: "/services", label: "Services" },
-  { href: "/pricing", label: "Pricing" },
+  { href: "/geo-aeo", label: "GEO & AEO" },
+  { href: "/paid-media", label: "Paid Media" },
+  { href: "/ai-agents", label: "AI Agents" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
@@ -31,7 +32,7 @@ export const people = {
   },
 } as const;
 
-type PageKey = "home" | "about" | "services" | "pricing" | "contact";
+export type PageKey = "home" | "about" | "geo-aeo" | "paid-media" | "ai-agents" | "contact";
 
 export const pageMeta: Record<PageKey, { path: string; title: string; description: string }> = {
   home: {
@@ -45,17 +46,23 @@ export const pageMeta: Record<PageKey, { path: string; title: string; descriptio
     description:
       "Meet Alephic AI, a boutique marketing agency and app studio grounded in technology, mathematics, evidence and experimentation.",
   },
-  services: {
-    path: "/services",
-    title: "GEO & AEO Training, Strategy and Execution | Alephic AI",
+  "geo-aeo": {
+    path: "/geo-aeo",
+    title: "GEO & AEO Training, Strategy, Execution and Pricing | Alephic AI",
     description:
-      "Learn GEO yourself, work with an experienced strategy consultant or choose end-to-end generative and answer engine optimization services.",
+      "Learn GEO yourself, work with an experienced strategy consultant or choose end-to-end generative and answer engine optimization, with transparent pricing for each.",
   },
-  pricing: {
-    path: "/pricing",
-    title: "GEO & AEO Pricing | Alephic AI",
+  "paid-media": {
+    path: "/paid-media",
+    title: "Paid Media Management: Google, Meta and LinkedIn Ads | Alephic AI",
     description:
-      "Transparent pricing for GEO and AEO training, hourly consulting and monthly end-to-end execution services.",
+      "Paid media planned, launched and managed across Google Ads, Meta Ads, LinkedIn Ads and more, with proper measurement and budget that follows results.",
+  },
+  "ai-agents": {
+    path: "/ai-agents",
+    title: "Custom AI Agents for Your Business | Alephic AI",
+    description:
+      "We design, build and run custom AI agents that take on real work inside the tools your business already uses, with guardrails and human approval built in.",
   },
   contact: {
     path: "/contact",

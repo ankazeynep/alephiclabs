@@ -12,8 +12,9 @@ const GA = process.env.E2E_GA === "1";
 const routes = {
   "/": "GEO & AEO Services | Alephic AI",
   "/about": "About Us | Alephic AI",
-  "/services": "GEO & AEO Training, Strategy and Execution | Alephic AI",
-  "/pricing": "GEO & AEO Pricing | Alephic AI",
+  "/geo-aeo": "GEO & AEO Training, Strategy, Execution and Pricing | Alephic AI",
+  "/paid-media": "Paid Media Management: Google, Meta and LinkedIn Ads | Alephic AI",
+  "/ai-agents": "Custom AI Agents for Your Business | Alephic AI",
   "/contact": "Book a Call or Request a GEO Audit | Alephic AI",
 };
 const banned = ["Get Started", "Learn More", "Buy Now", "Get the Course", "Schedule a Consultation", "Get a Quote", "Contact Sales", "Book Your Session", "Discover More", "Sign Up"];
@@ -108,7 +109,7 @@ async function check(name, fn) {
   }
 
   await check("navbar booking CTA stays visible while scrolling", async () => {
-    await page.goto(BASE + "/pricing", { waitUntil: "networkidle" });
+    await page.goto(BASE + "/geo-aeo", { waitUntil: "networkidle" });
     await page.mouse.wheel(0, 3000);
     await page.waitForTimeout(300);
     const box = await page.locator("header a", { hasText: "Book a Free Call" }).last().boundingBox();
@@ -117,9 +118,14 @@ async function check(name, fn) {
 
   await check("navbar navigation moves between pages", async () => {
     await page.goto(BASE + "/", { waitUntil: "networkidle" });
-    await page.locator('header nav[aria-label="Primary"] a', { hasText: "Pricing" }).first().click();
-    await page.waitForURL("**/pricing");
-    assert.equal(await page.locator("h1").innerText(), "Pricing.");
+    await page.locator('header nav[aria-label="Primary"] a', { hasText: "Paid Media" }).first().click();
+    await page.waitForURL("**/paid-media");
+    assert.equal(await page.locator("h1").innerText(), "Pay for customers.\nNot for clicks.");
+    await page.locator('header nav[aria-label="Primary"] a', { hasText: "AI Agents" }).first().click();
+    await page.waitForURL("**/ai-agents");
+    await page.locator('header nav[aria-label="Primary"] a', { hasText: "GEO & AEO" }).first().click();
+    await page.waitForURL("**/geo-aeo");
+    assert.equal(await page.locator("h1").innerText(), "Learn it. Get guidance. Leave it to us.");
   });
 
   await check("calculator default values", async () => {
@@ -170,7 +176,7 @@ async function check(name, fn) {
   });
 
   await check("GEO audit modal: opens in place, traps focus, closes and keeps answers", async () => {
-    await page.goto(BASE + "/pricing", { waitUntil: "networkidle" });
+    await page.goto(BASE + "/geo-aeo#pricing", { waitUntil: "networkidle" });
     assert.equal(await page.locator("dialog form").count(), 0, "form must not render before opening");
     const url = page.url();
     const btn = page.locator("main button", { hasText: "Request a Free GEO Audit" }).first();
@@ -279,10 +285,46 @@ async function check(name, fn) {
     await page.context().unroute("**://calendly.com/**");
   });
 
-  await check("services page shows no prices", async () => {
-    await page.goto(BASE + "/services", { waitUntil: "networkidle" });
-    const text = await page.locator("main").innerText();
-    assert.ok(!/\$\d/.test(text), "found a price on /services");
+  await check("GEO & AEO page: services first, then pricing, FAQ and comparison", async () => {
+    await page.goto(BASE + "/geo-aeo", { waitUntil: "networkidle" });
+    const h2 = await page.locator("main h2").allInnerTexts();
+    const idx = (t) => h2.findIndex((x) => x.startsWith(t));
+    const seq = ["Learn it.", "Get guidance.", "Leave it to us.", "Same objective.", "Pricing.", "Frequently asked questions."].map(idx);
+    assert.ok(seq.every((v, i) => v >= 0 && (i === 0 || v > seq[i - 1])), `order ${seq} in ${h2}`);
+    const text = await page.locator("#pricing").innerText();
+    assert.ok(text.includes("$750"), "pricing section shows prices");
+    const jump = await page.locator('nav[aria-label="Services on this page"] a').evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+    assert.deepEqual(jump, ["#teaching", "#strategy", "#execution", "#pricing"]);
+  });
+
+  await check("old Services and Pricing addresses redirect to GEO & AEO", async () => {
+    if (/vercel\.app|alephiclabs\.ai/.test(BASE) || process.env.E2E_SKIP_REDIRECTS) return;
+    const r1 = await page.request.get(BASE + "/services", { maxRedirects: 0 });
+    assert.equal(r1.status(), 308);
+    assert.equal(r1.headers().location, "/geo-aeo");
+    const r2 = await page.request.get(BASE + "/pricing", { maxRedirects: 0 });
+    assert.equal(r2.status(), 308);
+    assert.equal(r2.headers().location, "/geo-aeo#pricing");
+  });
+
+  await check("Paid Media and AI Agents pages: call CTA only, charts and diagrams present", async () => {
+    for (const path of ["/paid-media", "/ai-agents"]) {
+      await page.goto(BASE + path, { waitUntil: "networkidle" });
+      assert.equal(await page.getByText("Request a Free GEO Audit").count(), 0, `${path} must not offer the GEO audit`);
+      assert.ok((await page.locator("main a", { hasText: /^Book a Free Call$/ }).count()) >= 3, `${path} call CTAs`);
+      assert.ok((await page.locator("main figure").count()) >= 2, `${path} diagrams`);
+      assert.ok((await page.locator('main [role="img"]').count()) >= 1, `${path} charts`);
+      const closing = page.locator('section[aria-labelledby="closing-title"]');
+      assert.equal(await closing.locator("a, button").count(), 1, `${path} closing panel has one CTA`);
+      const h = await page.evaluate(() => document.body.scrollHeight);
+      for (let y = 0; y < h; y += 400) {
+        await page.mouse.wheel(0, 400);
+        await page.waitForTimeout(60);
+      }
+      await page.waitForTimeout(900);
+      const hidden = await page.evaluate(() => [...document.querySelectorAll("[data-reveal], .bar-anim")].filter((e) => !e.classList.contains("is-in")).length);
+      assert.equal(hidden, 0, `${path} has content stuck hidden`);
+    }
   });
 
   await check("homepage section order", async () => {
@@ -294,7 +336,7 @@ async function check(name, fn) {
   });
 
   await check("FAQ bubble answer starts with the new sentence", async () => {
-    await page.goto(BASE + "/pricing", { waitUntil: "networkidle" });
+    await page.goto(BASE + "/geo-aeo", { waitUntil: "networkidle" });
     const q = page.getByRole("button", { name: "But people keep saying AI is a bubble. What if they're right?" });
     await q.click();
     const panel = page.locator(`#${await q.getAttribute("aria-controls")}`.replace(/:/g, "\\:"));
@@ -302,7 +344,7 @@ async function check(name, fn) {
   });
 
   await check("FAQ accordion opens one item at a time", async () => {
-    await page.goto(BASE + "/pricing", { waitUntil: "networkidle" });
+    await page.goto(BASE + "/geo-aeo", { waitUntil: "networkidle" });
     const q1 = page.getByRole("button", { name: "Isn't this just SEO with a different name?" });
     const q2 = page.getByRole("button", { name: "I already have an SEO agency." });
     assert.equal(await q1.getAttribute("aria-expanded"), "false");
@@ -319,7 +361,7 @@ async function check(name, fn) {
   });
 
   await check("consulting diagram keyboard navigation", async () => {
-    await page.goto(BASE + "/services", { waitUntil: "networkidle" });
+    await page.goto(BASE + "/geo-aeo", { waitUntil: "networkidle" });
     const first = page.getByRole("tab", { name: "AI Visibility" });
     assert.equal(await first.getAttribute("aria-selected"), "true");
     await first.focus();
@@ -337,13 +379,13 @@ async function check(name, fn) {
     assert.equal(hrefs.length, 4);
   });
 
-  await check("mobile menu opens and lists five links", async () => {
+  await check("mobile menu opens and lists six links", async () => {
     const m = await browser.newPage({ viewport: { width: 375, height: 800 } });
     await m.goto(BASE + "/about", { waitUntil: "networkidle" });
     await m.getByRole("button", { name: "Open menu" }).click();
-    assert.equal(await m.locator("#mobile-menu a").count(), 5);
-    await m.locator("#mobile-menu a", { hasText: "Services" }).click();
-    await m.waitForURL("**/services");
+    assert.deepEqual(await m.locator("#mobile-menu a").allInnerTexts(), ["Home", "About Us", "GEO & AEO", "Paid Media", "AI Agents", "Contact"]);
+    await m.locator("#mobile-menu a", { hasText: "AI Agents" }).click();
+    await m.waitForURL("**/ai-agents");
     assert.ok(await m.locator("#mobile-menu").isHidden());
     await m.close();
   });

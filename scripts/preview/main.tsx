@@ -8,8 +8,9 @@ import Analytics from "@/components/analytics/Analytics";
 import CookieBanner from "@/components/analytics/CookieBanner";
 import HomePage from "@/app/page";
 import AboutPage from "@/app/about/page";
-import ServicesPage from "@/app/services/page";
-import PricingPage from "@/app/pricing/page";
+import GeoAeoPage from "@/app/geo-aeo/page";
+import PaidMediaPage from "@/app/paid-media/page";
+import AiAgentsPage from "@/app/ai-agents/page";
 import ContactPage from "@/app/contact/page";
 import { pageMeta } from "@/lib/site";
 import { useRoute, type Page } from "./router";
@@ -17,8 +18,9 @@ import { useRoute, type Page } from "./router";
 const views: Record<Page, () => React.ReactNode> = {
   home: () => <HomePage />,
   about: () => <AboutPage />,
-  services: () => <ServicesPage />,
-  pricing: () => <PricingPage />,
+  "geo-aeo": () => <GeoAeoPage />,
+  "paid-media": () => <PaidMediaPage />,
+  "ai-agents": () => <AiAgentsPage />,
   contact: () => <ContactPage />,
 };
 

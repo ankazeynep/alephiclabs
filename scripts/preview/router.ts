@@ -1,12 +1,15 @@
 // Hash router for the single-file preview build.
 import { useSyncExternalStore } from "react";
 
-export const pages = ["home", "about", "services", "pricing", "contact"] as const;
+export const pages = ["home", "about", "geo-aeo", "paid-media", "ai-agents", "contact"] as const;
 export type Page = (typeof pages)[number];
 const sectionOwner: Record<string, Page> = {
-  teaching: "services",
-  strategy: "services",
-  execution: "services",
+  teaching: "geo-aeo",
+  strategy: "geo-aeo",
+  execution: "geo-aeo",
+  pricing: "geo-aeo",
+  // Old page names, now merged into GEO & AEO.
+  services: "geo-aeo",
   people: "contact",
   "form-call": "contact",
   "form-audit": "contact",
@@ -23,7 +26,7 @@ export function parse(hash: string): Route {
   return { page: "home", section: h || undefined };
 }
 
-/** Convert a site path such as "/services#teaching" or "/contact?intent=audit" into a hash. */
+/** Convert a site path such as "/geo-aeo#teaching" or "/contact?intent=audit" into a hash. */
 export function toHash(href: string): string {
   if (/^(https?:|mailto:|tel:)/.test(href)) return href;
   if (href.startsWith("#")) return href;

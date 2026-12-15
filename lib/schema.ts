@@ -35,7 +35,7 @@ const provider = () => ({
 });
 
 export function servicesSchema({ offers = true }: { offers?: boolean } = {}) {
-  const url = absoluteUrl("/services");
+  const url = absoluteUrl("/geo-aeo");
   const withOffers = (o: object) => (offers ? { offers: o } : {});
   const monthly = (name: string, price: Record<string, number>) => ({
     "@type": "Offer",
@@ -96,5 +96,19 @@ export function faqSchema(items: { question: string; answer: string[] }[]) {
       name: q.question,
       acceptedAnswer: { "@type": "Answer", text: q.answer.join("\n\n") },
     })),
+  };
+}
+
+/** A single Service entry for a page without published pricing. */
+export function serviceSchema({ name, serviceType, path, description }: { name: string; serviceType: string; path: string; description: string }) {
+  const url = absoluteUrl(path);
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name,
+    serviceType,
+    description,
+    provider: provider(),
+    ...(url ? { url } : {}),
   };
 }

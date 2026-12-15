@@ -1,6 +1,8 @@
 import DiagramCanvas, { type EdgeSpec, type SignalSpec } from "./DiagramCanvas";
 
-const stages = [
+export type WorkflowStage = { n: string; name: string; work: string[] };
+
+const defaultStages: WorkflowStage[] = [
   { n: "01", name: "Discover", work: ["AI visibility auditing", "Competitive intelligence"] },
   { n: "02", name: "Plan", work: ["GEO & AEO strategy", "Opportunity prioritization"] },
   { n: "03", name: "Execute", work: ["Technical & content optimization", "Brand & off-site authority"] },
@@ -15,15 +17,20 @@ const compactEdges: EdgeSpec[] = [
 ];
 const signals: SignalSpec[] = [{ id: "flow", edges: ["x0", "x1", "x2", "fb"], duration: 12000, fade: false }];
 
-export default function ExecutionWorkflow() {
+const defaultCaption =
+  "Four-stage workflow with a feedback loop. 01 Discover: AI visibility auditing and competitive intelligence. 02 Plan: GEO and AEO strategy and opportunity prioritization. 03 Execute: technical and content optimization, brand and off-site authority. 04 Improve: performance monitoring and continuous experimentation. Improve feeds back into Discover.";
+
+/** Four stages joined left to right, with the last feeding back into the first. */
+export default function ExecutionWorkflow({
+  stages = defaultStages,
+  caption = defaultCaption,
+}: {
+  stages?: WorkflowStage[];
+  caption?: string;
+}) {
   return (
     <figure className="panel-illustration tech-grid px-5 pb-8 pt-8 sm:px-8 min-[900px]:pb-12" data-reveal>
-      <figcaption className="sr-only">
-        Four-stage workflow with a feedback loop. 01 Discover: AI visibility auditing and competitive intelligence.
-        02 Plan: GEO and AEO strategy and opportunity prioritization. 03 Execute: technical and content optimization,
-        brand and off-site authority. 04 Improve: performance monitoring and continuous experimentation. Improve
-        feeds back into Discover.
-      </figcaption>
+      <figcaption className="sr-only">{caption}</figcaption>
       <DiagramCanvas edges={edges} compactEdges={compactEdges} compactBelow={820} signals={signals} className="exec-d">
         <ol className="exec-list">
           {stages.map((s, i) => (

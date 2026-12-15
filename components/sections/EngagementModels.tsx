@@ -8,7 +8,7 @@ const models = [
   {
     variant: "learn" as const,
     title: "Learn it.",
-    href: "/services#teaching",
+    href: "/geo-aeo#teaching",
     body: "For businesses, marketers and agencies that would rather develop their own GEO capabilities.",
     label: "Recorded or private live training.",
     audit: false,
@@ -16,7 +16,7 @@ const models = [
   {
     variant: "guide" as const,
     title: "Get guidance.",
-    href: "/services#strategy",
+    href: "/geo-aeo#strategy",
     body: "You have the team. We help you direct its efforts.",
     label: "Hourly strategy consulting.",
     audit: false,
@@ -24,7 +24,7 @@ const models = [
   {
     variant: "execute" as const,
     title: "Leave it to us.",
-    href: "/services#execution",
+    href: "/geo-aeo#execution",
     body: "You have a business to run. We take care of the specialist work.",
     label: "End-to-end execution.",
     audit: true,
