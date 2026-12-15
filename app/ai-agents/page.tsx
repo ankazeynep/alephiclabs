@@ -101,8 +101,8 @@ export default function AiAgentsPage() {
                 your tools and checks the result, asking a person to sign off when it matters.
               </p>
               <p>
-                Think of it as a new team member for well-defined, repetitive work. It works around the clock, and
-                every action it takes is logged.
+                Think of it as a new team member for well-defined, repetitive work. It works around the clock, and every
+                action it takes is logged.
               </p>
             </div>
           </div>
@@ -137,12 +137,12 @@ export default function AiAgentsPage() {
             </h2>
             <div className="t-body mt-4 space-y-4 text-fg-2">
               <p>
-                An agent is not a one-off install. Your tools change, your processes change and the AI models
-                underneath change too. We stay on to monitor, maintain and improve every agent we deploy.
+                An agent is not a one-off install. Your tools change, your processes change and the AI models underneath
+                change too. We stay on to monitor, maintain and improve every agent we deploy.
               </p>
               <p>
-                We set up this kind of AI infrastructure for organizations ranging from small and mid-sized businesses
-                to corporations such as Google.
+                Our founder builds AI infrastructure at enterprise scale in his day-to-day work. We bring the same
+                standards to businesses of every size.
               </p>
             </div>
           </div>
@@ -164,8 +164,8 @@ export default function AiAgentsPage() {
             </h2>
             <div className="t-body mt-5 space-y-4 text-fg-2">
               <p>
-                New agents start with a person approving their work. As an agent proves reliable on your real tasks,
-                we widen what it can do on its own.
+                New agents start with a person approving their work. As an agent proves reliable on your real tasks, we
+                widen what it can do on its own.
               </p>
               <p>
                 Anything consequential, such as paying an invoice or contacting a customer for the first time, can

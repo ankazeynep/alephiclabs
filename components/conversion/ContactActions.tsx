@@ -7,11 +7,11 @@ import { people } from "@/lib/site";
 const panels: { intent: Intent; body: string }[] = [
   {
     intent: "call",
-    body: "Whether you're interested in learning GEO, need some guidance or want us to handle it altogether, we can figure out what makes sense for your business.",
+    body: "Whether you want to get recommended by AI, win customers through paid media or put AI agents to work, we'll figure out what makes sense for your business.",
   },
   {
     intent: "audit",
-    body: "Not sure where you stand across AI platforms? Let's establish where your business is showing up, where it isn't and what might be worth looking into.",
+    body: "Curious how AI platforms see your business? Our free GEO audit shows where you're showing up, where you aren't and what might be worth looking into.",
   },
 ];
 

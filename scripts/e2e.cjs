@@ -15,7 +15,7 @@ const routes = {
   "/geo-aeo": "GEO & AEO Services: Training, Strategy, Execution and Pricing | Alephic AI",
   "/paid-media": "Paid Media Management: Google, Meta and LinkedIn Ads | Alephic AI",
   "/ai-agents": "Custom AI Agents for Your Business | Alephic AI",
-  "/contact": "Book a Call or Request a GEO Audit | Alephic AI",
+  "/contact": "Contact Alephic AI | Book a Free Call",
 };
 const banned = ["Get Started", "Learn More", "Buy Now", "Get the Course", "Schedule a Consultation", "Get a Quote", "Contact Sales", "Book Your Session", "Discover More", "Sign Up"];
 
@@ -293,7 +293,6 @@ async function check(name, fn) {
       "What the data shows.",
       "AI recommendations are not random.",
       "How we can help.",
-      "Learn it. Get guidance. Leave it to us.",
       "Learn it.",
       "Get guidance.",
       "Leave it to us.",
@@ -305,8 +304,7 @@ async function check(name, fn) {
     assert.ok(h2.includes("Frequently asked questions."), "FAQ present");
     const text = await page.locator("#pricing").innerText();
     assert.ok(text.includes("$750"), "pricing section shows prices");
-    const jump = await page.locator('nav[aria-label="Services on this page"] a').evaluateAll((a) => a.map((x) => x.getAttribute("href")));
-    assert.deepEqual(jump, ["#teaching", "#strategy", "#execution", "#pricing"]);
+    assert.equal(await page.locator('nav[aria-label="Services on this page"]').count(), 0, "duplicate overview removed");
   });
 
   await check("old Services and Pricing addresses redirect to GEO & AEO", async () => {
@@ -350,6 +348,9 @@ async function check(name, fn) {
     assert.deepEqual(links, ["/geo-aeo", "/paid-media", "/ai-agents"]);
     assert.equal(await page.getByRole("button", { name: "Request a Free GEO Audit" }).count(), 0);
     assert.ok((await page.locator("figure").count()) >= 2, "home diagrams");
+    assert.ok(!(await page.locator("main").innerText()).includes("SMBs to Google"), "no Google client claim on home");
+    await page.goto(BASE + "/ai-agents", { waitUntil: "networkidle" });
+    assert.ok(!(await page.locator("main").innerText()).includes("such as Google"), "no Google client claim on AI Agents");
   });
 
   await check("FAQ bubble answer starts with the new sentence", async () => {

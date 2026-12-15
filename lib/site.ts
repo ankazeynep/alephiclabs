@@ -66,9 +66,9 @@ export const pageMeta: Record<PageKey, { path: string; title: string; descriptio
   },
   contact: {
     path: "/contact",
-    title: "Book a Call or Request a GEO Audit | Alephic AI",
+    title: "Contact Alephic AI | Book a Free Call",
     description:
-      "Speak directly with Alephic AI about GEO and AEO training, consulting, execution or a free AI visibility audit.",
+      "Speak directly with Alephic AI about GEO and AEO, paid media or AI agents. Book a free call or request a free GEO audit.",
   },
 };
 

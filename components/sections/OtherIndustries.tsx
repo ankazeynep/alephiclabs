@@ -10,7 +10,7 @@ const industries: { title: string; body: string; facts?: string[]; href?: string
   {
     title: "Agentic AI infrastructure",
     href: "/ai-agents",
-    body: "We set up AI infrastructure that automates and optimizes company operations, for organizations ranging from small and mid-sized businesses to corporations such as Google.",
+    body: "We set up AI infrastructure that automates and optimizes company operations, built to the same standards our founder applies to enterprise-scale AI infrastructure in his day-to-day work.",
   },
   {
     title: "AI model training",

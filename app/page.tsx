@@ -67,8 +67,8 @@ const facts = [
   { figure: "5M+", text: "Users across the AI-powered mobile apps we build and operate ourselves." },
   { figure: "75%+", text: "Of those users are in the United States." },
   {
-    figure: "SMBs to Google",
-    text: "The range of organizations we have set up agentic AI infrastructure for.",
+    figure: "6+ years",
+    text: "Of industry experience behind our founder, built on a background in econometrics and applied statistics.",
   },
 ];
 
@@ -131,7 +131,12 @@ export default function HomePage() {
                 <ul className="mt-6 space-y-2.5 border-t border-line pt-5">
                   {points.map((p) => (
                     <li key={p} className="flex items-start gap-2.5 text-[14px] leading-[1.5] text-fg-2">
-                      <Check size={14} strokeWidth={1.5} aria-hidden="true" className="mt-[4px] flex-none text-fg-muted" />
+                      <Check
+                        size={14}
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                        className="mt-[4px] flex-none text-fg-muted"
+                      />
                       {p}
                     </li>
                   ))}

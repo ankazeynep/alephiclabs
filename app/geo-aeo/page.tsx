@@ -43,13 +43,6 @@ const strategyFeatures = [
   "Measurement and execution planning.",
 ];
 
-const jumpLinks = [
-  { href: "#teaching", label: "Teaching" },
-  { href: "#strategy", label: "Strategy" },
-  { href: "#execution", label: "End-to-end execution" },
-  { href: "#pricing", label: "Pricing" },
-];
-
 export default function GeoAeoPage() {
   return (
     <>
@@ -65,8 +58,7 @@ export default function GeoAeoPage() {
               <br /> Not the alternative.
             </h1>
             <p className="t-hero hero-in mb-7 max-w-[400px] text-fg-2" style={{ ["--i" as string]: 2 }}>
-              Your customers are asking AI who to buy from. Is it recommending your business, or your
-              competitors?
+              Your customers are asking AI who to buy from. Is it recommending your business, or your competitors?
             </p>
             <div className="hero-in" style={{ ["--i" as string]: 3 }}>
               <CtaPair />
@@ -106,8 +98,8 @@ export default function GeoAeoPage() {
             </h2>
             <div className="t-body mt-5 space-y-4 text-fg-2">
               <p>
-                When AI recommends a business, there&apos;s a reason certain names come up. It isn&apos;t
-                necessarily because those businesses are better than yours.
+                When AI recommends a business, there&apos;s a reason certain names come up. It isn&apos;t necessarily
+                because those businesses are better than yours.
               </p>
               <p>GEO and AEO help make your business easier for AI systems to discover, understand and reference.</p>
             </div>
@@ -125,36 +117,6 @@ export default function GeoAeoPage() {
         <div className="separator" role="presentation" />
       </div>
       <EngagementModels />
-      {/* Overview of the three ways to work with us */}
-      <section aria-labelledby="services-title" className="bg-bg pt-4">
-        <Container>
-          <h2 id="services-title" className="t-h2 max-w-[760px]" data-reveal>
-            Learn it. Get guidance. Leave it to us.
-          </h2>
-          <p className="t-body mt-4 max-w-[640px] text-fg-2" data-reveal>
-            Not everyone needs an agency. Some businesses need the knowledge, some need expert guidance, and some would
-            prefer to hand the work over entirely.
-          </p>
-          <nav aria-label="Services on this page" className="mt-8" data-reveal>
-            <ul className="flex flex-wrap border-y border-line">
-              {jumpLinks.map((l, i) => (
-                <li key={l.href} className={i > 0 ? "border-l border-line" : ""}>
-                  <a
-                    href={l.href}
-                    className={`hover-underline inline-flex min-h-11 items-center text-[13px] font-medium text-fg-2 hover:text-fg ${
-                      i === 0 ? "pr-5" : "px-5"
-                    }`}
-                  >
-                    <span className="t-label mr-2 text-fg-3">0{i + 1}</span>
-                    {l.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </Container>
-      </section>
-
       {/* Teaching */}
       <section id="teaching" aria-labelledby="teaching-title" className="section scroll-mt-20 bg-bg">
         <Container>
@@ -296,7 +258,8 @@ export default function GeoAeoPage() {
                 },
               ].map(({ p, f }, i) => (
                 <div key={p.name} data-reveal style={{ ["--i" as string]: i }}>
-                  <PriceCard headingLevel="h4"
+                  <PriceCard
+                    headingLevel="h4"
                     name={p.name}
                     price={p.price}
                     note={p.note}
