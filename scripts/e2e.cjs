@@ -10,9 +10,9 @@ const assert = require("node:assert/strict");
 const BASE = process.argv[2] || "http://localhost:3000";
 const GA = process.env.E2E_GA === "1";
 const routes = {
-  "/": "GEO & AEO Services | Alephic AI",
+  "/": "Alephic AI | GEO & AEO, Paid Media and AI Agents",
   "/about": "About Us | Alephic AI",
-  "/geo-aeo": "GEO & AEO Training, Strategy, Execution and Pricing | Alephic AI",
+  "/geo-aeo": "GEO & AEO Services: Training, Strategy, Execution and Pricing | Alephic AI",
   "/paid-media": "Paid Media Management: Google, Meta and LinkedIn Ads | Alephic AI",
   "/ai-agents": "Custom AI Agents for Your Business | Alephic AI",
   "/contact": "Book a Call or Request a GEO Audit | Alephic AI",
@@ -125,11 +125,11 @@ async function check(name, fn) {
     await page.waitForURL("**/ai-agents");
     await page.locator('header nav[aria-label="Primary"] a', { hasText: "GEO & AEO" }).first().click();
     await page.waitForURL("**/geo-aeo");
-    assert.equal(await page.locator("h1").innerText(), "Learn it. Get guidance. Leave it to us.");
+    assert.equal(await page.locator("h1").innerText(), "Be the answer.\nNot the alternative.");
   });
 
   await check("calculator default values", async () => {
-    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    await page.goto(BASE + "/geo-aeo", { waitUntil: "networkidle" });
     const txt = await page.locator('form[aria-label="Revenue opportunity assumptions"] + div').innerText();
     for (const v of ["3,360", "100.8", "20.16", "$40,320", "$483,840", "672", "4.03", "$8,064", "$96,768"]) assert.ok(txt.includes(v), `missing ${v}`);
   });
@@ -260,7 +260,7 @@ async function check(name, fn) {
 
   await check("analytics: button clicks and form submission are recorded", async () => {
     await page.context().route("**://calendly.com/**", (r) => r.abort());
-    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    await page.goto(BASE + "/geo-aeo", { waitUntil: "networkidle" });
     assert.equal(await page.locator('script[src*="googletagmanager"]').count(), GA ? 1 : 0, "GA script only with a Measurement ID");
     const events = () =>
       page.evaluate(() => (window.dataLayer || []).filter((a) => a[0] === "event").map((a) => [a[1], a[2].button_location || a[2].form_name]));
@@ -285,12 +285,24 @@ async function check(name, fn) {
     await page.context().unroute("**://calendly.com/**");
   });
 
-  await check("GEO & AEO page: services first, then pricing, FAQ and comparison", async () => {
+  await check("GEO & AEO page: former home content first, then services, pricing, FAQ and closing", async () => {
     await page.goto(BASE + "/geo-aeo", { waitUntil: "networkidle" });
-    const h2 = await page.locator("main h2").allInnerTexts();
-    const idx = (t) => h2.findIndex((x) => x.startsWith(t));
-    const seq = ["Learn it.", "Get guidance.", "Leave it to us.", "Same objective.", "Pricing.", "Frequently asked questions."].map(idx);
-    assert.ok(seq.every((v, i) => v >= 0 && (i === 0 || v > seq[i - 1])), `order ${seq} in ${h2}`);
+    const h2 = (await page.locator("main h2").allInnerTexts()).map((t) => t.trim());
+    const expected = [
+      "What is AI visibility worth to your business?",
+      "What the data shows.",
+      "AI recommendations are not random.",
+      "How we can help.",
+      "Learn it. Get guidance. Leave it to us.",
+      "Learn it.",
+      "Get guidance.",
+      "Leave it to us.",
+      "Same objective. Different division of labor.",
+      "Pricing.",
+    ];
+    assert.deepEqual(h2.slice(0, expected.length), expected);
+    assert.equal(h2.at(-1), "Not sure where you stand?");
+    assert.ok(h2.includes("Frequently asked questions."), "FAQ present");
     const text = await page.locator("#pricing").innerText();
     assert.ok(text.includes("$750"), "pricing section shows prices");
     const jump = await page.locator('nav[aria-label="Services on this page"] a').evaluateAll((a) => a.map((x) => x.getAttribute("href")));
@@ -327,12 +339,17 @@ async function check(name, fn) {
     }
   });
 
-  await check("homepage section order", async () => {
+  await check("home page covers all three services", async () => {
     await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    assert.equal(await page.locator("h1").innerText(), "Grow with evidence.\nNot guesswork.");
     const ids = await page.locator("main section h2").allInnerTexts();
     const idx = (t) => ids.findIndex((x) => x.startsWith(t));
-    const seq = ["What is AI visibility worth", "What the data shows", "AI recommendations are not random", "How we can help", "Not sure where"].map(idx);
+    const seq = ["Three ways we help you grow", "Evidence first", "We practice what we preach", "Not sure where to start"].map(idx);
     assert.ok(seq.every((v, i) => v >= 0 && (i === 0 || v > seq[i - 1])), `order ${seq} in ${ids}`);
+    const links = await page.locator("#services a").evaluateAll((a) => a.map((x) => x.getAttribute("href")));
+    assert.deepEqual(links, ["/geo-aeo", "/paid-media", "/ai-agents"]);
+    assert.equal(await page.getByRole("button", { name: "Request a Free GEO Audit" }).count(), 0);
+    assert.ok((await page.locator("figure").count()) >= 2, "home diagrams");
   });
 
   await check("FAQ bubble answer starts with the new sentence", async () => {
@@ -374,7 +391,7 @@ async function check(name, fn) {
   });
 
   await check("market evidence source links", async () => {
-    await page.goto(BASE + "/", { waitUntil: "networkidle" });
+    await page.goto(BASE + "/geo-aeo", { waitUntil: "networkidle" });
     const hrefs = await page.locator('a:has-text("Source:")').evaluateAll((a) => a.map((x) => x.href));
     assert.equal(hrefs.length, 4);
   });

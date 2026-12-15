@@ -1,4 +1,10 @@
 import Container from "@/components/layout/Container";
+import HeroRecommendationDiagram from "@/components/diagrams/HeroRecommendationDiagram";
+import SearchComparisonDiagram from "@/components/diagrams/SearchComparisonDiagram";
+import MarketEvidence from "@/components/sections/MarketEvidence";
+import EngagementModels from "@/components/sections/EngagementModels";
+import ClosingConversion from "@/components/sections/ClosingConversion";
+import RevenueCalculator from "@/components/calculator/RevenueCalculator";
 import BookCallButton from "@/components/conversion/BookCallButton";
 import CtaPair from "@/components/conversion/CtaPair";
 import Accordion from "@/components/ui/Accordion";
@@ -47,17 +53,89 @@ const jumpLinks = [
 export default function GeoAeoPage() {
   return (
     <>
-      <section aria-labelledby="services-title" className="section-intro">
+      {/* Hero */}
+      <section aria-labelledby="hero-title" style={{ background: "var(--gradient-hero)" }}>
+        <Container className="grid-site items-center pb-12 pt-12 md:pb-16 md:pt-[72px] lg:min-h-[510px]">
+          <div className="col-span-4 md:col-span-6 lg:col-span-6 xl:col-span-5">
+            <p className="eyebrow hero-in mb-5" style={{ ["--i" as string]: 0 }}>
+              GENERATIVE &amp; ANSWER ENGINE OPTIMIZATION
+            </p>
+            <h1 id="hero-title" className="t-h1-home hero-in mb-5" style={{ ["--i" as string]: 1 }}>
+              Be the answer.
+              <br /> Not the alternative.
+            </h1>
+            <p className="t-hero hero-in mb-7 max-w-[400px] text-fg-2" style={{ ["--i" as string]: 2 }}>
+              Your customers are asking AI who to buy from. Is it recommending your business, or your
+              competitors?
+            </p>
+            <div className="hero-in" style={{ ["--i" as string]: 3 }}>
+              <CtaPair />
+            </div>
+          </div>
+          <div className="col-span-4 mt-8 md:col-span-6 lg:col-span-6 lg:col-start-7 lg:mt-0">
+            <HeroRecommendationDiagram />
+          </div>
+        </Container>
+      </section>
+
+      {/* Calculator */}
+      <section aria-labelledby="calc-title" className="section bg-bg">
         <Container>
-          <p className="eyebrow hero-in mb-5">GENERATIVE &amp; ANSWER ENGINE OPTIMIZATION</p>
-          <h1 id="services-title" className="t-h1 hero-in max-w-[760px]">
+          <div className="max-w-[640px]" data-reveal>
+            <h2 id="calc-title" className="t-h2">
+              What is AI visibility worth to your business?
+            </h2>
+            <p className="t-body mt-4 text-fg-2">
+              Rather than relying on industry averages, estimate the opportunity using your own figures.
+            </p>
+          </div>
+          <div className="mt-10" data-reveal>
+            <RevenueCalculator />
+          </div>
+        </Container>
+      </section>
+
+      <MarketEvidence />
+
+      {/* GEO and AEO explanation */}
+      <section aria-labelledby="explain-title" className="section bg-bg-2">
+        <Container className="grid-site gap-y-10">
+          <div className="col-span-4 md:col-span-6 lg:col-span-5 lg:pr-6" data-reveal>
+            <h2 id="explain-title" className="t-h2">
+              AI recommendations are not random.
+            </h2>
+            <div className="t-body mt-5 space-y-4 text-fg-2">
+              <p>
+                When AI recommends a business, there&apos;s a reason certain names come up. It isn&apos;t
+                necessarily because those businesses are better than yours.
+              </p>
+              <p>GEO and AEO help make your business easier for AI systems to discover, understand and reference.</p>
+            </div>
+            <p className="t-body mt-5 text-fg">
+              Our work gives AI systems clear, credible reasons to reference your business.
+            </p>
+          </div>
+          <div className="col-span-4 md:col-span-6 lg:col-span-7">
+            <SearchComparisonDiagram />
+          </div>
+        </Container>
+      </section>
+
+      <div className="container-x">
+        <div className="separator" role="presentation" />
+      </div>
+      <EngagementModels />
+      {/* Overview of the three ways to work with us */}
+      <section aria-labelledby="services-title" className="bg-bg pt-4">
+        <Container>
+          <h2 id="services-title" className="t-h2 max-w-[760px]" data-reveal>
             Learn it. Get guidance. Leave it to us.
-          </h1>
-          <p className="t-body hero-in mt-5 max-w-[640px] text-fg-2" style={{ ["--i" as string]: 1 }}>
+          </h2>
+          <p className="t-body mt-4 max-w-[640px] text-fg-2" data-reveal>
             Not everyone needs an agency. Some businesses need the knowledge, some need expert guidance, and some would
             prefer to hand the work over entirely.
           </p>
-          <nav aria-label="Services on this page" className="hero-in mt-8" style={{ ["--i" as string]: 2 }}>
+          <nav aria-label="Services on this page" className="mt-8" data-reveal>
             <ul className="flex flex-wrap border-y border-line">
               {jumpLinks.map((l, i) => (
                 <li key={l.href} className={i > 0 ? "border-l border-line" : ""}>
@@ -293,6 +371,7 @@ export default function GeoAeoPage() {
 
       <PricingComparison />
       <FAQ />
+      <ClosingConversion />
       <JsonLd data={servicesSchema()} />
     </>
   );

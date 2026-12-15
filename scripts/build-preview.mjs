@@ -54,7 +54,7 @@ fs.writeFileSync(
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080808">
-<title>GEO &amp; AEO Services | Alephic AI</title>
+<title>Alephic AI | GEO &amp; AEO, Paid Media and AI Agents</title>
 <script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="styles.css">
 </head>

@@ -5,9 +5,9 @@ export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/$/, "
 
 export const siteConfig = {
   name: "Alephic AI",
-  tagline: "GEO & AEO. Grounded in evidence.",
+  tagline: "GEO & AEO, paid media and AI agents. Grounded in evidence.",
   description:
-    "GEO and AEO training, strategy consulting and end-to-end execution. Make your business easier for AI systems to discover, understand and reference.",
+    "Alephic AI helps businesses get recommended by AI, win customers through paid media and put custom AI agents to work, with every decision grounded in evidence.",
 };
 
 export const navItems = [
@@ -37,7 +37,7 @@ export type PageKey = "home" | "about" | "geo-aeo" | "paid-media" | "ai-agents" 
 export const pageMeta: Record<PageKey, { path: string; title: string; description: string }> = {
   home: {
     path: "/",
-    title: "GEO & AEO Services | Alephic AI",
+    title: "Alephic AI | GEO & AEO, Paid Media and AI Agents",
     description: siteConfig.description,
   },
   about: {
@@ -48,9 +48,9 @@ export const pageMeta: Record<PageKey, { path: string; title: string; descriptio
   },
   "geo-aeo": {
     path: "/geo-aeo",
-    title: "GEO & AEO Training, Strategy, Execution and Pricing | Alephic AI",
+    title: "GEO & AEO Services: Training, Strategy, Execution and Pricing | Alephic AI",
     description:
-      "Learn GEO yourself, work with an experienced strategy consultant or choose end-to-end generative and answer engine optimization, with transparent pricing for each.",
+      "GEO and AEO training, strategy consulting and end-to-end execution with transparent pricing. Make your business easier for AI systems to discover, understand and reference.",
   },
   "paid-media": {
     path: "/paid-media",

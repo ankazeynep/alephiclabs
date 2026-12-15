@@ -21,6 +21,7 @@ export function organizationSchema() {
       "Generative Engine Optimization",
       "Answer Engine Optimization",
       "Search Engine Optimization",
+      "Paid media and digital advertising",
       "Mobile app development",
       "Agentic AI infrastructure",
       "AI model training",
