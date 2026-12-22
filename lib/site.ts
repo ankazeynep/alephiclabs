@@ -10,8 +10,8 @@ export const siteConfig = {
     "Alephic AI helps businesses get recommended by AI, win customers through paid media and put custom AI agents to work, with every decision grounded in evidence.",
 };
 
-/** Where privacy requests are sent. While empty, the Privacy Policy shows a visible placeholder: do not publish it. */
-export const privacyEmail = "";
+/** Where privacy requests are sent. If emptied, the Privacy Policy shows a visible placeholder. */
+export const privacyEmail = "umay@alephiclabs.ai";
 
 export const navItems = [
   { href: "/", label: "Home" },
