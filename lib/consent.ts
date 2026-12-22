@@ -4,13 +4,15 @@
  * - Analytics and advertising storage start as "denied" for every visitor.
  * - The banner asks once; the answer is kept in localStorage.
  * - "Accept" grants analytics and ads storage; "Decline" keeps them denied and
- *   removes Google cookies that were set before.
+ *   removes Google and Meta cookies that were set before.
+ * - The Meta Pixel is not loaded at all until the visitor accepts (lib/metaPixel.ts).
  * - The footer's "Cookie settings" link reopens the banner.
  *
- * The banner only appears when a tracking tag is configured (GA4 Measurement ID),
+ * The banner only appears when a tracking tag is configured (GA4 or Meta Pixel ID),
  * so the site never asks about cookies it does not set.
  */
 import { gaMeasurementId } from "./analytics";
+import { metaPixelId } from "./metaPixel";
 
 export type ConsentChoice = "granted" | "denied";
 
@@ -19,7 +21,7 @@ export const OPEN_CONSENT_EVENT = "alephic:open-cookie-settings";
 export const CONSENT_CHANGED_EVENT = "alephic:consent-changed";
 
 /** True when the site loads a tag that needs consent. The preview shows the banner for review. */
-export const consentRequired = Boolean(gaMeasurementId) || process.env.NEXT_PUBLIC_PREVIEW_HOST === "1";
+export const consentRequired = Boolean(gaMeasurementId || metaPixelId) || process.env.NEXT_PUBLIC_PREVIEW_HOST === "1";
 
 const CONSENT_TYPES = ["analytics_storage", "ad_storage", "ad_user_data", "ad_personalization"] as const;
 
@@ -69,12 +71,12 @@ export function saveConsent(choice: ConsentChoice) {
   window.dispatchEvent(new CustomEvent(CONSENT_CHANGED_EVENT, { detail: choice }));
 }
 
-/** Removes Google Analytics / Ads cookies (_ga, _ga_*, _gid, _gcl_*) on this domain. */
+/** Removes Google (_ga, _ga_*, _gid, _gcl_*) and Meta (_fbp, _fbc) cookies on this domain. */
 export function clearTrackingCookies() {
   const names = document.cookie
     .split(";")
     .map((c) => c.split("=")[0].trim())
-    .filter((n) => /^(_ga|_gid|_gat|_gcl)/.test(n));
+    .filter((n) => /^(_ga|_gid|_gat|_gcl|_fbp|_fbc)/.test(n));
   const host = window.location.hostname;
   const domains = ["", host, "." + host, "." + host.split(".").slice(-2).join(".")];
   for (const name of names) {

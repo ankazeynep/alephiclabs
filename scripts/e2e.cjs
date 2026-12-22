@@ -9,6 +9,8 @@ const assert = require("node:assert/strict");
 
 const BASE = process.argv[2] || "http://localhost:3000";
 const GA = process.env.E2E_GA === "1";
+// Set E2E_META to the Pixel ID the server was built with. Meta is never contacted: its script is replaced by an empty one.
+const META = process.env.E2E_META || "";
 const routes = {
   "/": "Alephic AI | GEO & AEO, Paid Media and AI Agents",
   "/about": "About Us | Alephic AI",
@@ -257,6 +259,59 @@ async function check(name, fn) {
       assert.equal(res.status(), 503);
     }
   });
+
+  if (META)
+    await check("Meta Pixel: nothing before consent, events after accepting, stops after declining", async () => {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const requests = [];
+      await ctx.route(/facebook\.(net|com)/, (r) => {
+        requests.push(r.request().url());
+        r.fulfill({ contentType: "text/javascript", body: "" });
+      });
+      await ctx.route("**://calendly.com/**", (r) => r.abort());
+      await ctx.route("**/api/geo-audit", (r) => r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' }));
+      const p = await ctx.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      const calls = () => p.evaluate(() => (window.fbq ? window.fbq.queue.map((a) => a.slice(0, 2)) : null));
+      const bookCall = async () => {
+        const [popup] = await Promise.all([
+          p.waitForEvent("popup"),
+          p.locator("header").getByRole("link", { name: "Book a Free Call" }).filter({ visible: true }).click(),
+        ]);
+        await popup.close();
+      };
+      const banner = p.getByRole("region", { name: "Your privacy, your choice." });
+      await p.goto(BASE + "/geo-aeo", { waitUntil: "networkidle" });
+      await banner.waitFor();
+      await bookCall();
+      assert.equal(await calls(), null, "pixel must not exist before consent");
+      assert.deepEqual(requests, [], "no request to Meta before consent");
+      await banner.getByRole("button", { name: "Accept" }).click();
+      const start = [["init", META], ["track", "PageView"]];
+      assert.deepEqual(await calls(), start);
+      await bookCall();
+      await p.locator("main button", { hasText: "Request a Free GEO Audit" }).first().click();
+      const full = { "Your full name": "A", "Your work email": "a@example.com", "Your company’s name": "B", "Your website": "example.com", "What does your business do?": "C", "Who are your main competitors?": "D" };
+      for (const [label, v] of Object.entries(full)) await p.getByLabel(label).fill(v);
+      await p.locator("dialog").getByRole("checkbox", { name: "Local" }).check();
+      await p.locator("dialog").getByRole("button", { name: "Get my audit" }).click();
+      await p.locator("dialog").getByText("We got your info! Thank you.").waitFor();
+      const all = [...start, ["track", "Contact"], ["trackCustom", "GeoAuditRequestClick"], ["track", "Lead"]];
+      assert.deepEqual(await calls(), all);
+      assert.deepEqual(requests, ["https://connect.facebook.net/en_US/fbevents.js"]);
+      await p.reload({ waitUntil: "networkidle" });
+      assert.deepEqual(await calls(), start, "an acceptance is restored on return");
+      await p.evaluate(() => (document.cookie = "_fbp=fb.1.1.1; path=/"));
+      await p.locator("footer").getByRole("button", { name: "Cookie settings" }).click();
+      await banner.getByRole("button", { name: "Decline" }).click();
+      await bookCall();
+      assert.deepEqual(await calls(), [...start, ["consent", "revoke"]], "no events after declining");
+      assert.ok(!(await p.evaluate(() => document.cookie)).includes("_fbp="), "declining removes Meta cookies");
+      requests.length = 0;
+      await p.reload({ waitUntil: "networkidle" });
+      assert.deepEqual(requests, [], "declined visitors never load the pixel");
+      await ctx.close();
+    });
 
   await check("analytics: button clicks and form submission are recorded", async () => {
     await page.context().route("**://calendly.com/**", (r) => r.abort());

@@ -1,3 +1,5 @@
+import { trackMeta } from "./metaPixel";
+
 /**
  * Analytics events (GA4). The Measurement ID comes from the env variable
  * NEXT_PUBLIC_GA_MEASUREMENT_ID (e.g. G-AB12CD34EF), set in the hosting settings.
@@ -8,6 +10,7 @@
  * - book_call_click          any "Book a Free Call" button
  * - geo_audit_request_click  any "Request a Free GEO Audit" button (opens the form)
  * - generate_lead            the GEO audit form was submitted and saved
+ * The same events go to the Meta Pixel once cookies are accepted (names in lib/metaPixel.ts).
  * Button events carry `button_location` (e.g. navigation, hero, pricing-title → pricing).
  */
 export const gaMeasurementId = (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "").trim();
@@ -29,6 +32,7 @@ export function track(event: AnalyticsEvent, params: Record<string, string> = {}
     window.dataLayer!.push(arguments);
   } as (...args: unknown[]) => void;
   gtag("event", event, params);
+  trackMeta(event, params);
 }
 
 /** Where on the page a button sits: navigation, footer, or the section it belongs to. */

@@ -3,8 +3,10 @@
 import Script from "next/script";
 import { useEffect } from "react";
 import { buttonLocation, gaMeasurementId, track, type AnalyticsEvent } from "@/lib/analytics";
+import { CONSENT_CHANGED_EVENT, readConsent } from "@/lib/consent";
+import { disableMetaPixel, enableMetaPixel } from "@/lib/metaPixel";
 
-/** Loads GA4 (when a Measurement ID is set) and reports clicks on buttons marked with data-track. */
+/** Loads GA4 and, once cookies are accepted, the Meta Pixel (when their IDs are set), and reports clicks on buttons marked with data-track. */
 export default function Analytics() {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
@@ -13,6 +15,14 @@ export default function Analytics() {
     };
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
+  }, []);
+
+  useEffect(() => {
+    if (readConsent() === "granted") enableMetaPixel();
+    const onConsent = (e: Event) =>
+      (e as CustomEvent).detail === "granted" ? enableMetaPixel() : disableMetaPixel();
+    window.addEventListener(CONSENT_CHANGED_EVENT, onConsent);
+    return () => window.removeEventListener(CONSENT_CHANGED_EVENT, onConsent);
   }, []);
 
   if (!gaMeasurementId) return null;
