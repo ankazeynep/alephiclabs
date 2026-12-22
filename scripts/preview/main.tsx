@@ -12,6 +12,7 @@ import GeoAeoPage from "@/app/geo-aeo/page";
 import PaidMediaPage from "@/app/paid-media/page";
 import AiAgentsPage from "@/app/ai-agents/page";
 import ContactPage from "@/app/contact/page";
+import PrivacyPage from "@/app/privacy/page";
 import { pageMeta } from "@/lib/site";
 import { useRoute, type Page } from "./router";
 
@@ -22,6 +23,7 @@ const views: Record<Page, () => React.ReactNode> = {
   "paid-media": () => <PaidMediaPage />,
   "ai-agents": () => <AiAgentsPage />,
   contact: () => <ContactPage />,
+  privacy: () => <PrivacyPage />,
 };
 
 function App() {

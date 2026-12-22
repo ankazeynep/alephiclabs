@@ -110,6 +110,21 @@ async function check(name, fn) {
     });
   }
 
+  await check("privacy policy: complete, linked from the footer and the audit form", async () => {
+    await page.goto(BASE + "/about", { waitUntil: "networkidle" });
+    await page.locator("footer").getByRole("link", { name: "Privacy Policy" }).click();
+    await page.waitForURL("**/privacy");
+    assert.equal(await page.title(), "Privacy Policy | Alephic AI");
+    assert.equal(await page.locator("h1").innerText(), "Privacy Policy");
+    const text = await page.locator("main").innerText();
+    for (const t of ["Vercel", "Notion", "Calendly", "Google Analytics", "Meta Pixel", "_fbp"]) assert.ok(text.includes(t), `missing ${t}`);
+    assert.ok(process.env.E2E_DRAFT || !/\[[^\]]+\]/.test(text), "unfilled placeholder in the published policy");
+    assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, "horizontal overflow");
+    await page.goto(BASE + "/contact", { waitUntil: "networkidle" });
+    await page.getByRole("button", { name: "Request a Free GEO Audit" }).click();
+    assert.equal(await page.locator("dialog").getByRole("link", { name: /Privacy Policy/ }).getAttribute("href"), "/privacy");
+  });
+
   await check("navbar booking CTA stays visible while scrolling", async () => {
     await page.goto(BASE + "/geo-aeo", { waitUntil: "networkidle" });
     await page.mouse.wheel(0, 3000);

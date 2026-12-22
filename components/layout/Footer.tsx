@@ -30,7 +30,15 @@ export default function Footer() {
         </div>
         <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-line-subtle pt-6">
           <p className="text-[12px] text-fg-3">© {year} Alephic AI. All rights reserved.</p>
-          <CookieSettingsLink />
+          <div className="flex items-center gap-6">
+            <Link
+              href="/privacy"
+              className="hover-underline text-[12px] text-fg-3 transition-colors hover:text-fg"
+            >
+              Privacy Policy
+            </Link>
+            <CookieSettingsLink />
+          </div>
         </div>
       </div>
     </footer>

@@ -1272,6 +1272,12 @@ body {
   .gaf-actions {
     margin-top: 36px;
   }
+  .gaf-note {
+    margin-top: 14px;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: var(--foreground-muted);
+  }
   .gaf-status {
     margin-top: 12px;
     font-size: 13px;

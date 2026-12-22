@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
   OPEN_CONSENT_EVENT,
@@ -54,7 +55,11 @@ export default function CookieBanner() {
       <p className="cookie-text">
         We use analytics and advertising cookies to understand how visitors use this site and
         which campaigns bring them here. They are only set if you accept. You can change your
-        choice at any time under Cookie settings in the footer.
+        choice at any time under Cookie settings in the footer. Read our{" "}
+        <Link href="/privacy" className="text-link">
+          Privacy Policy
+        </Link>
+        .
       </p>
       {current && (
         <p className="cookie-current">

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { track } from "@/lib/analytics";
 import { emptyValues, fields, geoAuditForm, maxLength, validate, type Field, type Values } from "@/lib/geoAuditForm";
@@ -117,6 +118,14 @@ export default function GeoAuditForm({ titleId, onClose }: { titleId: string; on
         >
           {status === "sending" ? "Sending…" : geoAuditForm.submitLabel}
         </button>
+        <p className="gaf-note">
+          We use your answers to prepare your audit and contact you about it. See our{" "}
+          <Link href="/privacy" target="_blank" rel="noopener noreferrer" className="text-link">
+            Privacy Policy
+            <span className="sr-only"> (opens in a new tab)</span>
+          </Link>
+          .
+        </p>
         <p className="gaf-status" role="status" aria-live="polite">
           {status === "sending" ? "Sending your answers…" : status === "error" ? message : ""}
         </p>

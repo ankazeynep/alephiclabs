@@ -10,6 +10,9 @@ export const siteConfig = {
     "Alephic AI helps businesses get recommended by AI, win customers through paid media and put custom AI agents to work, with every decision grounded in evidence.",
 };
 
+/** Where privacy requests are sent. While empty, the Privacy Policy shows a visible placeholder: do not publish it. */
+export const privacyEmail = "";
+
 export const navItems = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About Us" },
@@ -32,7 +35,7 @@ export const people = {
   },
 } as const;
 
-export type PageKey = "home" | "about" | "geo-aeo" | "paid-media" | "ai-agents" | "contact";
+export type PageKey = "home" | "about" | "geo-aeo" | "paid-media" | "ai-agents" | "contact" | "privacy";
 
 export const pageMeta: Record<PageKey, { path: string; title: string; description: string }> = {
   home: {
@@ -69,6 +72,11 @@ export const pageMeta: Record<PageKey, { path: string; title: string; descriptio
     title: "Contact Alephic AI | Book a Free Call",
     description:
       "Speak directly with Alephic AI about GEO and AEO, paid media or AI agents. Book a free call or request a free GEO audit.",
+  },
+  privacy: {
+    path: "/privacy",
+    title: "Privacy Policy | Alephic AI",
+    description: "What Alephic AI collects through this website, why, who receives it and the choices you have.",
   },
 };
 

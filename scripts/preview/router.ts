@@ -1,7 +1,7 @@
 // Hash router for the single-file preview build.
 import { useSyncExternalStore } from "react";
 
-export const pages = ["home", "about", "geo-aeo", "paid-media", "ai-agents", "contact"] as const;
+export const pages = ["home", "about", "geo-aeo", "paid-media", "ai-agents", "contact", "privacy"] as const;
 export type Page = (typeof pages)[number];
 const sectionOwner: Record<string, Page> = {
   teaching: "geo-aeo",
