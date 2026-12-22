@@ -7,7 +7,8 @@ export const metadata = buildMetadata("privacy");
 
 /*
  * Keep this page in step with what the site does: lib/geoAuditForm.ts (form answers),
- * app/api/geo-audit (storage), lib/consent.ts, lib/analytics.ts and lib/metaPixel.ts (tracking).
+ * app/api/geo-audit (storage), lib/consent.ts, lib/analytics.ts, lib/metaPixel.ts
+ * and lib/linkedinInsight.ts (tracking).
  */
 const LAST_UPDATED = "December 22, 2026";
 
@@ -20,6 +21,18 @@ const cookies = [
   },
   { name: "_fbp", by: "Meta", use: "Recognizes a browser so we can measure our ads.", time: "Up to 90 days" },
   { name: "_fbc", by: "Meta", use: "Records that a visit came from one of our ads.", time: "Up to 90 days" },
+  {
+    name: "li_fat_id, li_giant",
+    by: "LinkedIn",
+    use: "Records that a visit came from one of our ads.",
+    time: "Up to 30 days",
+  },
+  {
+    name: "li_adsId",
+    by: "LinkedIn",
+    use: "Recognizes a browser so we can measure our ads. Kept in your browser's storage.",
+    time: "Until you clear it or decline cookies",
+  },
   {
     name: "alephic-cookie-consent",
     by: "This website",
@@ -110,10 +123,11 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
           approximate location, your device type and actions such as clicking a button or submitting a form.
         </p>
         <p>
-          {b("Advertising.")} If you accept cookies, the Meta Pixel tells Meta about the pages you view, the buttons you
-          click and whether you sent an audit request. Meta may link this to a Facebook or Instagram account, including
-          by using a scrambled (hashed) version of contact details entered on this site. We use the results to measure
-          our ads and show them to relevant people.
+          {b("Advertising.")} If you accept cookies, the Meta Pixel and the LinkedIn Insight Tag tell Meta and LinkedIn
+          about the pages you view and the buttons you click. We also tell Meta when you send an audit request. These
+          companies may link this to your Facebook, Instagram or LinkedIn account, including by using a scrambled
+          (hashed) version of contact details entered on this site. We use the results to measure our ads and show them
+          to relevant people.
         </p>
       </>
     ),
@@ -125,7 +139,8 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
       <>
         <p>
           We ask before setting any analytics or advertising cookie. To change your answer, open {b("Cookie settings")}{" "}
-          at the bottom of any page.
+          at the bottom of any page. If you accept, Google, Meta and LinkedIn may also set or read cookies on their own
+          domains.
         </p>
         <dl className="border-t border-line">
           {cookies.map((c) => (
@@ -144,9 +159,9 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
           ))}
         </dl>
         <p>
-          {b("If you decline,")} these analytics and advertising cookies are not set and the Meta Pixel is not loaded.
-          Google&apos;s script still loads and may send Google limited information without cookies, such as the page
-          visited, the time and your browser type. Google uses it to estimate overall traffic.
+          {b("If you decline,")} these analytics and advertising cookies are not set, and the Meta Pixel and LinkedIn
+          Insight Tag are not loaded. Google&apos;s script still loads and may send Google limited information without
+          cookies, such as the page visited, the time and your browser type. Google uses it to estimate overall traffic.
         </p>
       </>
     ),
@@ -179,7 +194,9 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
             <>{b("Notion")} stores GEO audit requests.</>,
             <>{b("Calendly")} manages call bookings.</>,
             <>{b("Google")} provides analytics and our business email.</>,
-            <>{b("Meta")} provides ad measurement and delivery, if you accept cookies.</>,
+            <>
+              {b("Meta")} and {b("LinkedIn")} provide ad measurement and delivery, if you accept cookies.
+            </>,
           ]}
         />
         <p>
@@ -215,8 +232,9 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
         </p>
         <p>
           Google offers a <Ext href="https://tools.google.com/dlpage/gaoptout">browser add-on</Ext> that turns off
-          Google Analytics, and Meta lets you manage{" "}
-          <Ext href="https://www.facebook.com/adpreferences">ad preferences</Ext>.
+          Google Analytics. You can also manage your ad settings on{" "}
+          <Ext href="https://www.facebook.com/adpreferences">Meta</Ext> and{" "}
+          <Ext href="https://www.linkedin.com/psettings/advertising">LinkedIn</Ext>.
         </p>
       </>
     ),

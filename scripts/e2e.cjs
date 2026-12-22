@@ -11,6 +11,8 @@ const BASE = process.argv[2] || "http://localhost:3000";
 const GA = process.env.E2E_GA === "1";
 // Set E2E_META to the Pixel ID the server was built with. Meta is never contacted: its script is replaced by an empty one.
 const META = process.env.E2E_META || "";
+// Same for the LinkedIn Partner ID.
+const LINKEDIN = process.env.E2E_LINKEDIN || "";
 const routes = {
   "/": "Alephic AI | GEO & AEO, Paid Media and AI Agents",
   "/about": "About Us | Alephic AI",
@@ -117,7 +119,7 @@ async function check(name, fn) {
     assert.equal(await page.title(), "Privacy Policy | Alephic AI");
     assert.equal(await page.locator("h1").innerText(), "Privacy Policy");
     const text = await page.locator("main").innerText();
-    for (const t of ["Vercel", "Notion", "Calendly", "Google Analytics", "Meta Pixel", "_fbp"]) assert.ok(text.includes(t), `missing ${t}`);
+    for (const t of ["Vercel", "Notion", "Calendly", "Google Analytics", "Meta Pixel", "_fbp", "LinkedIn Insight Tag", "li_fat_id"]) assert.ok(text.includes(t), `missing ${t}`);
     assert.ok(process.env.E2E_DRAFT || !/\[[^\]]+\]/.test(text), "unfilled placeholder in the published policy");
     assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, "horizontal overflow");
     await page.goto(BASE + "/contact", { waitUntil: "networkidle" });
@@ -318,13 +320,57 @@ async function check(name, fn) {
       assert.deepEqual(await calls(), start, "an acceptance is restored on return");
       await p.evaluate(() => (document.cookie = "_fbp=fb.1.1.1; path=/"));
       await p.locator("footer").getByRole("button", { name: "Cookie settings" }).click();
+      const reloaded = LINKEDIN ? p.waitForEvent("load") : null;
       await banner.getByRole("button", { name: "Decline" }).click();
+      await reloaded;
+      await p.waitForLoadState("networkidle");
       await bookCall();
-      assert.deepEqual(await calls(), [...start, ["consent", "revoke"]], "no events after declining");
+      // The LinkedIn tag cannot be switched off in place, so with it the page reloads and the pixel is gone.
+      assert.deepEqual(await calls(), LINKEDIN ? null : [...start, ["consent", "revoke"]], "no events after declining");
       assert.ok(!(await p.evaluate(() => document.cookie)).includes("_fbp="), "declining removes Meta cookies");
       requests.length = 0;
       await p.reload({ waitUntil: "networkidle" });
       assert.deepEqual(requests, [], "declined visitors never load the pixel");
+      await ctx.close();
+    });
+
+  if (LINKEDIN)
+    await check("LinkedIn Insight Tag: nothing before consent, page views after accepting, removed after declining", async () => {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const requests = [];
+      await ctx.route(/licdn\.com|ads\.linkedin\.com/, (r) => {
+        requests.push(r.request().url());
+        r.fulfill({ contentType: "text/javascript", body: "" });
+      });
+      await ctx.route(/facebook\.(net|com)/, (r) => r.fulfill({ contentType: "text/javascript", body: "" }));
+      const p = await ctx.newPage();
+      p.on("pageerror", (e) => errors.push(e.message));
+      const state = () => p.evaluate(() => (window.lintrk ? [window._linkedin_partner_id, window._linkedin_data_partner_ids, window.lintrk.q.length] : null));
+      const banner = p.getByRole("region", { name: "Your privacy, your choice." });
+      await p.goto(BASE + "/", { waitUntil: "networkidle" });
+      await banner.waitFor();
+      assert.equal(await state(), null, "tag must not exist before consent");
+      assert.deepEqual(requests, [], "no request to LinkedIn before consent");
+      await banner.getByRole("button", { name: "Accept" }).click();
+      assert.deepEqual(await state(), [LINKEDIN, [LINKEDIN], 0]);
+      await p.locator("header").getByRole("link", { name: "Paid Media" }).first().click();
+      await p.waitForURL("**/paid-media");
+      await p.waitForFunction(() => window.lintrk.q.length === 1);
+      assert.deepEqual(requests, ["https://snap.licdn.com/li.lms-analytics/insight.min.js"]);
+      await p.evaluate(() => {
+        document.cookie = "li_fat_id=1; path=/";
+        localStorage.setItem("li_adsId", "1");
+      });
+      await p.locator("footer").getByRole("button", { name: "Cookie settings" }).click();
+      requests.length = 0;
+      const reloaded = p.waitForEvent("load");
+      await banner.getByRole("button", { name: "Decline" }).click();
+      await reloaded;
+      await p.waitForLoadState("networkidle");
+      assert.equal(await state(), null, "tag is gone after declining");
+      assert.equal(await banner.count(), 0, "the declined choice is kept");
+      assert.deepEqual(requests, [], "declined visitors never load the tag");
+      assert.ok(!(await p.evaluate(() => document.cookie + Object.keys(localStorage))).includes("li_"), "declining removes LinkedIn data");
       await ctx.close();
     });
 

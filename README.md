@@ -20,6 +20,7 @@ npm run test:e2e     # functional checks against a running server (needs Playwri
 | Production domain (canonical URLs, sitemap entries, robots sitemap line, JSON-LD `url`) | env `NEXT_PUBLIC_SITE_URL=https://…` |
 | Google Analytics 4 | env `NEXT_PUBLIC_GA_MEASUREMENT_ID=G-…`. Events: `book_call_click`, `geo_audit_request_click` (both with `button_location`), `generate_lead` (audit form saved). See `lib/analytics.ts`. |
 | Meta Pixel | env `NEXT_PUBLIC_META_PIXEL_ID=…`. Loaded only after cookies are accepted. Events: `PageView`, `Lead` (audit form saved), `Contact` ("Book a Free Call" click), custom `GeoAuditRequestClick`. See `lib/metaPixel.ts`. |
+| LinkedIn Insight Tag | env `NEXT_PUBLIC_LINKEDIN_PARTNER_ID=…`. Loaded only after cookies are accepted; declining later reloads the page without it. Reports page views and, by itself, button clicks. See `lib/linkedinInsight.ts`. |
 | Cookie consent | Shown automatically when a tracking tag is configured. Google Consent Mode v2: analytics and ads storage are denied until the visitor accepts; the choice is kept in localStorage and can be changed via "Cookie settings" in the footer. See `lib/consent.ts`. |
 | Prices | `lib/pricing.ts` |
 | Market statistics | `lib/stats.ts` |

@@ -1,13 +1,27 @@
 "use client";
 
 import Script from "next/script";
-import { useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { buttonLocation, gaMeasurementId, track, type AnalyticsEvent } from "@/lib/analytics";
 import { CONSENT_CHANGED_EVENT, readConsent } from "@/lib/consent";
+import { disableLinkedinInsight, enableLinkedinInsight, trackLinkedinPageView } from "@/lib/linkedinInsight";
 import { disableMetaPixel, enableMetaPixel } from "@/lib/metaPixel";
 
-/** Loads GA4 and, once cookies are accepted, the Meta Pixel (when their IDs are set), and reports clicks on buttons marked with data-track. */
+/**
+ * Loads GA4 and, once cookies are accepted, the Meta Pixel and LinkedIn Insight Tag (when
+ * their IDs are set), and reports clicks on buttons marked with data-track.
+ */
 export default function Analytics() {
+  const pathname = usePathname();
+  const lastPath = useRef(pathname);
+
+  useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
+    trackLinkedinPageView();
+  }, [pathname]);
+
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const el = (e.target as Element | null)?.closest<HTMLElement>("[data-track]");
@@ -18,9 +32,16 @@ export default function Analytics() {
   }, []);
 
   useEffect(() => {
-    if (readConsent() === "granted") enableMetaPixel();
-    const onConsent = (e: Event) =>
-      (e as CustomEvent).detail === "granted" ? enableMetaPixel() : disableMetaPixel();
+    const accept = () => {
+      enableMetaPixel();
+      enableLinkedinInsight();
+    };
+    const decline = () => {
+      disableMetaPixel();
+      disableLinkedinInsight();
+    };
+    if (readConsent() === "granted") accept();
+    const onConsent = (e: Event) => ((e as CustomEvent).detail === "granted" ? accept() : decline());
     window.addEventListener(CONSENT_CHANGED_EVENT, onConsent);
     return () => window.removeEventListener(CONSENT_CHANGED_EVENT, onConsent);
   }, []);
