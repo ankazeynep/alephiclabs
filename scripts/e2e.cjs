@@ -184,6 +184,9 @@ async function check(name, fn) {
     assert.equal(await call.getAttribute("target"), "_blank");
     assert.equal(await audit.getAttribute("aria-haspopup"), "dialog");
     assert.equal(await main.getByRole("radio").count(), 0, "no radio selector");
+    const photo = main.getByRole("img", { name: "Portrait of Umay Zeynep Polat" });
+    await photo.scrollIntoViewIfNeeded();
+    await page.waitForFunction((i) => i.complete && i.naturalWidth > 0, await photo.elementHandle());
     const order = await main.evaluate((m) => {
       const t = m.innerText;
       return [t.indexOf("Request a Free GEO Audit"), t.indexOf("Have questions?"), t.indexOf("Umay Zeynep Polat")];

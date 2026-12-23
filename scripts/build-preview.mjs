@@ -21,6 +21,7 @@ await build({
   jsx: "automatic",
   outfile: path.join(out, "app.js"),
   alias: {
+    "next/image": path.join(root, "scripts/preview/image.tsx"),
     "next/link": path.join(root, "scripts/preview/link.tsx"),
     "next/navigation": path.join(root, "scripts/preview/navigation.ts"),
     "@": root,
@@ -33,6 +34,8 @@ await build({
   },
   logLevel: "warning",
 });
+
+fs.cpSync(path.join(root, "public"), out, { recursive: true });
 
 const cssDir = path.join(nextStatic, "css");
 let css = fs.readdirSync(cssDir).filter((f) => f.endsWith(".css")).map((f) => fs.readFileSync(path.join(cssDir, f), "utf8")).join("\n");

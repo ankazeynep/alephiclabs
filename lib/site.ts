@@ -22,7 +22,15 @@ export const navItems = [
   { href: "/contact", label: "Contact" },
 ] as const;
 
-export const people = {
+type Person = {
+  name: string;
+  role: string;
+  linkedin: string;
+  /** Square image in public/, shown as a circle. */
+  photo?: string;
+};
+
+export const people: Record<"alperen" | "umay", Person> = {
   alperen: {
     name: "Alperen Şirin",
     role: "Founder",
@@ -32,8 +40,9 @@ export const people = {
     name: "Umay Zeynep Polat",
     role: "Product Growth Manager",
     linkedin: "https://www.linkedin.com/in/umayzpolat",
+    photo: "/team/umay-zeynep-polat.webp",
   },
-} as const;
+};
 
 export type PageKey = "home" | "about" | "geo-aeo" | "paid-media" | "ai-agents" | "contact" | "privacy";
 

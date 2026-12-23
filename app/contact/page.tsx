@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import Container from "@/components/layout/Container";
+import Avatar from "@/components/ui/Avatar";
 import ContactActions from "@/components/conversion/ContactActions";
 import { buildMetadata, people } from "@/lib/site";
 
@@ -34,9 +35,12 @@ export default function ContactPage() {
                 className="flex flex-col gap-2 border-b border-line py-5 xs:flex-row xs:items-center xs:justify-between"
                 data-reveal
               >
-                <div>
-                  <h2 className="t-h4">{p.name}</h2>
-                  <p className="t-caption mt-0.5 text-fg-muted">{p.role}</p>
+                <div className="flex items-center gap-4">
+                  <Avatar name={p.name} photo={p.photo} />
+                  <div>
+                    <h2 className="t-h4">{p.name}</h2>
+                    <p className="t-caption mt-0.5 text-fg-muted">{p.role}</p>
+                  </div>
                 </div>
                 <a
                   href={p.linkedin}
