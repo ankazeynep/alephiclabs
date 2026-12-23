@@ -93,7 +93,7 @@ async function check(name, fn) {
       assert.equal(await page.locator("h1").count(), 1);
       const current = await page.locator('header nav[aria-label="Primary"] >> [aria-current="page"]').first().getAttribute("href");
       assert.equal(current, path);
-      const CALL = "https://calendly.com/umay-alephic/60min";
+      const CALL = "https://calendar.app.google/4kQJ8nEeZD3A67Rh7";
       for (const [label, url] of [["Book a Free Call", CALL]]) {
         const links = await page.locator("a", { hasText: new RegExp(`^${label}$`) }).evaluateAll((a) =>
           a.map((x) => [x.getAttribute("href"), x.getAttribute("target")]));
@@ -119,7 +119,7 @@ async function check(name, fn) {
     assert.equal(await page.title(), "Privacy Policy | Alephic AI");
     assert.equal(await page.locator("h1").innerText(), "Privacy Policy");
     const text = await page.locator("main").innerText();
-    for (const t of ["Vercel", "Notion", "Calendly", "Google Analytics", "Meta Pixel", "_fbp", "LinkedIn Insight Tag", "li_fat_id"]) assert.ok(text.includes(t), `missing ${t}`);
+    for (const t of ["Vercel", "Notion", "Google Calendar", "Google Analytics", "Meta Pixel", "_fbp", "LinkedIn Insight Tag", "li_fat_id"]) assert.ok(text.includes(t), `missing ${t}`);
     assert.ok(process.env.E2E_DRAFT || !/\[[^\]]+\]/.test(text), "unfilled placeholder in the published policy");
     assert.ok((await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0, "horizontal overflow");
     await page.goto(BASE + "/contact", { waitUntil: "networkidle" });
@@ -285,7 +285,7 @@ async function check(name, fn) {
         requests.push(r.request().url());
         r.fulfill({ contentType: "text/javascript", body: "" });
       });
-      await ctx.route("**://calendly.com/**", (r) => r.abort());
+      await ctx.route("**://calendar.app.google/**", (r) => r.abort());
       await ctx.route("**/api/geo-audit", (r) => r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' }));
       const p = await ctx.newPage();
       p.on("pageerror", (e) => errors.push(e.message));
@@ -375,7 +375,7 @@ async function check(name, fn) {
     });
 
   await check("analytics: button clicks and form submission are recorded", async () => {
-    await page.context().route("**://calendly.com/**", (r) => r.abort());
+    await page.context().route("**://calendar.app.google/**", (r) => r.abort());
     await page.goto(BASE + "/geo-aeo", { waitUntil: "networkidle" });
     assert.equal(await page.locator('script[src*="googletagmanager"]').count(), GA ? 1 : 0, "GA script only with a Measurement ID");
     const events = () =>
@@ -398,7 +398,7 @@ async function check(name, fn) {
     await page.locator("dialog").getByText("We got your info! Thank you.").waitFor();
     assert.deepEqual((await events()).at(-1), ["generate_lead", "geo_audit"]);
     await page.unroute("**/api/geo-audit");
-    await page.context().unroute("**://calendly.com/**");
+    await page.context().unroute("**://calendar.app.google/**");
   });
 
   await check("GEO & AEO page: former home content first, then services, pricing, FAQ and closing", async () => {

@@ -10,7 +10,7 @@ export const metadata = buildMetadata("privacy");
  * app/api/geo-audit (storage), lib/consent.ts, lib/analytics.ts, lib/metaPixel.ts
  * and lib/linkedinInsight.ts (tracking).
  */
-const LAST_UPDATED = "December 22, 2026";
+const LAST_UPDATED = "December 23, 2026";
 
 const cookies = [
   {
@@ -100,8 +100,8 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
           markets and locations you serve, your competitors and any notes you add.
         </p>
         <p>
-          {b("Calls.")} Booking takes place on Calendly. We receive the details you enter there, such as your name,
-          email, chosen time and answers. Calendly handles that information under its own privacy policy.
+          {b("Calls.")} Booking takes place on Google Calendar. We receive the details you enter there, such as your
+          name, email, chosen time and answers. Google handles that information under its own privacy policy.
         </p>
         <p>{b("Messages.")} What you write when you contact us by email or on LinkedIn, and your contact details.</p>
         <p>The figures you enter in the revenue calculator are processed in your browser. We do not collect them.</p>
@@ -192,8 +192,7 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
           items={[
             <>{b("Vercel")} hosts the website.</>,
             <>{b("Notion")} stores GEO audit requests.</>,
-            <>{b("Calendly")} manages call bookings.</>,
-            <>{b("Google")} provides analytics and our business email.</>,
+            <>{b("Google")} provides analytics, call bookings and our business email.</>,
             <>
               {b("Meta")} and {b("LinkedIn")} provide ad measurement and delivery, if you accept cookies.
             </>,
