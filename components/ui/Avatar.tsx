@@ -2,10 +2,10 @@ import Image from "next/image";
 
 /** Round profile picture; shows initials for people without a photo. */
 export default function Avatar({ name, photo }: { name: string; photo?: string }) {
-  const frame = "h-16 w-16 shrink-0 rounded-full border border-line";
+  const frame = "h-20 w-20 shrink-0 rounded-full border border-line";
   if (photo) {
     return (
-      <Image src={photo} alt={`Portrait of ${name}`} width={64} height={64} unoptimized className={`${frame} object-cover`} />
+      <Image src={photo} alt={`Portrait of ${name}`} width={80} height={80} unoptimized className={`${frame} object-cover`} />
     );
   }
   const words = name.split(" ");
