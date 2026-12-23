@@ -127,6 +127,15 @@ async function check(name, fn) {
     assert.equal(await page.locator("dialog").getByRole("link", { name: /Privacy Policy/ }).getAttribute("href"), "/privacy");
   });
 
+  await check("about page: both team profiles, with Umay's photo", async () => {
+    await page.goto(BASE + "/about", { waitUntil: "networkidle" });
+    const h2 = await page.locator("main h2").allInnerTexts();
+    assert.deepEqual(h2.slice(0, 2), ["Alperen Şirin", "Umay Zeynep Polat"]);
+    const photo = page.getByRole("img", { name: "Portrait of Umay Zeynep Polat" });
+    await photo.scrollIntoViewIfNeeded();
+    await page.waitForFunction((i) => i.complete && i.naturalWidth > 0, await photo.elementHandle());
+  });
+
   await check("navbar booking CTA stays visible while scrolling", async () => {
     await page.goto(BASE + "/geo-aeo", { waitUntil: "networkidle" });
     await page.mouse.wheel(0, 3000);

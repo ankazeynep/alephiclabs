@@ -1,6 +1,6 @@
 import Container from "@/components/layout/Container";
 import BookCallButton from "@/components/conversion/BookCallButton";
-import FounderProfile from "@/components/sections/FounderProfile";
+import TeamProfiles from "@/components/sections/TeamProfiles";
 import OtherIndustries from "@/components/sections/OtherIndustries";
 import MethodologyDiagram from "@/components/diagrams/MethodologyDiagram";
 import { buildMetadata } from "@/lib/site";
@@ -46,7 +46,7 @@ export default function AboutPage() {
         </Container>
       </section>
 
-      <FounderProfile />
+      <TeamProfiles />
 
       <OtherIndustries />
 
